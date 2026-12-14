@@ -13,6 +13,10 @@ oxfmt = "0.83.0"
 [hooks]
 postinstall = { task = "setup" }
 
+[daemons.api]
+task = "dev:api"
+ready_port = 8080
+
 [tasks.setup]
 description = "Install dependencies, generate artifacts, and install git hooks"
 run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install"]
@@ -23,11 +27,13 @@ run = "node scripts/generate.mjs"
 
 [tasks.dev]
 description = "Start local development services"
-run = "echo 'dev: development daemons are not configured yet'"
+daemons = "api"
+run = "mise daemons status && echo 'API: http://127.0.0.1:8080'"
 
 [tasks."dev:api"]
 description = "Start the API development server"
-run = "echo 'dev:api: API server is not configured yet'"
+dir = "apps/api"
+run = "exec node src/server.ts"
 
 [tasks."dev:web"]
 description = "Start the web development server"
@@ -47,11 +53,14 @@ run = "oxfmt --check ."
 
 [tasks.typecheck]
 description = "Type-check packages"
-run = "echo 'typecheck: source packages are not configured yet'"
+run = [
+  "pnpm --filter @call-calendar/sdk run typecheck",
+  "pnpm --filter @call-calendar/api run typecheck",
+]
 
 [tasks.test]
 description = "Run tests"
-run = "echo 'test: package tests are not configured yet'"
+run = "pnpm --filter @call-calendar/api run test"
 
 [tasks.build]
 description = "Build applications"
@@ -63,7 +72,7 @@ run = "node scripts/check-generated.mjs"
 
 [tasks.check]
 description = "Run all current checks"
-run = ["mise run format:check", "mise run lint", "mise run generated:check"]
+run = ["mise run format:check", "mise run lint", "mise run generated:check", "mise run test"]
 
 [tasks.fix]
 description = "Apply safe automatic fixes"
