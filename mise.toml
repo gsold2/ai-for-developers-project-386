@@ -1,0 +1,66 @@
+[settings]
+experimental = true
+
+[tools]
+node = "26.15.0"
+pnpm = "12.29.0"
+hk = "2.16.0"
+pitchfork = "2.38.0"
+jactionlint = "2.7.1"
+oxlint = "1.98.0"
+oxfmt = "0.83.0"
+
+[hooks]
+postinstall = { task = "setup" }
+
+[tasks.setup]
+description = "Install dependencies, generate artifacts, and install git hooks"
+run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install"]
+
+[tasks.generate]
+description = "Generate contract and SDK artifacts"
+run = "echo 'generate: contract generation is not configured yet'"
+
+[tasks.dev]
+description = "Start local development services"
+run = "echo 'dev: development daemons are not configured yet'"
+
+[tasks."dev:api"]
+description = "Start the API development server"
+run = "echo 'dev:api: API server is not configured yet'"
+
+[tasks."dev:web"]
+description = "Start the web development server"
+run = "echo 'dev:web: web server is not configured yet'"
+
+[tasks.lint]
+description = "Lint project files"
+run = "oxlint --deny-warnings ."
+
+[tasks.format]
+description = "Format project files"
+run = "oxfmt ."
+
+[tasks."format:check"]
+description = "Check project formatting"
+run = "oxfmt --check ."
+
+[tasks.typecheck]
+description = "Type-check packages"
+run = "echo 'typecheck: source packages are not configured yet'"
+
+[tasks.test]
+description = "Run tests"
+run = "echo 'test: package tests are not configured yet'"
+
+[tasks.build]
+description = "Build applications"
+run = "echo 'build: package builds are not configured yet'"
+
+[tasks.check]
+description = "Run all current checks"
+run = ["mise run format:check", "mise run lint"]
+
+[tasks.fix]
+description = "Apply safe automatic fixes"
+run = ["oxfmt .", "oxlint --fix ."]

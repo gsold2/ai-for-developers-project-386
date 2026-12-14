@@ -1,0 +1,4 @@
+{
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/*.tsbuildinfo"]
+}

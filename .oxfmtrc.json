@@ -1,0 +1,13 @@
+{
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.tsbuildinfo",
+    "pnpm-lock.yaml",
+    ".idea/**",
+    ".github/**",
+    "README.md",
+    "docs/**"
+  ]
+}

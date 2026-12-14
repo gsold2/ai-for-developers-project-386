@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  "@commitlint/cli": 21.3.0
+  "@commitlint/config-conventional": 21.3.0
+  "@hey-api/openapi-ts": 0.99.0
+  "@mantine/core": 9.9.1
+  "@mantine/hooks": 9.9.1
+  "@types/node": 26.6.12
+  "@types/react": 19.3.4
+  "@types/react-dom": 19.3.0
+  "@typespec/compiler": 1.19.0
+  "@typespec/http": 1.19.0
+  "@typespec/openapi3": 1.19.0
+  "@vitejs/plugin-react": 6.3.1
+  fastify: 5.12.9
+  react: 19.3.1
+  react-dom: 19.3.1
+  typescript: 6.0.3
+  vite: 8.4.3
+  vitest: 5.1.2
