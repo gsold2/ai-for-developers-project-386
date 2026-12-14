@@ -19,7 +19,7 @@ run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install"]
 
 [tasks.generate]
 description = "Generate contract and SDK artifacts"
-run = "echo 'generate: contract generation is not configured yet'"
+run = "node scripts/generate.mjs"
 
 [tasks.dev]
 description = "Start local development services"
@@ -57,9 +57,13 @@ run = "echo 'test: package tests are not configured yet'"
 description = "Build applications"
 run = "echo 'build: package builds are not configured yet'"
 
+[tasks."generated:check"]
+description = "Verify contract and SDK generated files are up to date"
+run = "node scripts/check-generated.mjs"
+
 [tasks.check]
 description = "Run all current checks"
-run = ["mise run format:check", "mise run lint"]
+run = ["mise run format:check", "mise run lint", "mise run generated:check"]
 
 [tasks.fix]
 description = "Apply safe automatic fixes"

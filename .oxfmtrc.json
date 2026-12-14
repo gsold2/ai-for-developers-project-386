@@ -4,6 +4,8 @@
     "**/dist/**",
     "**/coverage/**",
     "**/*.tsbuildinfo",
+    "packages/contract/openapi.yaml",
+    "packages/sdk/src/**",
     "pnpm-lock.yaml",
     ".idea/**",
     ".github/**",

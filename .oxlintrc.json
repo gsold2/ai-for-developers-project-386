@@ -1,4 +1,11 @@
 {
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/*.tsbuildinfo"]
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.tsbuildinfo",
+    "packages/contract/openapi.yaml",
+    "packages/sdk/src/**"
+  ]
 }
