@@ -1,15 +1,22 @@
 # Contributing
 
-## TypeScript
+## Стек
+
+- **Окружение:** mise, Node.js 26.15.0, pnpm 12.29.0, pnpm workspaces (`@call-calendar/*`, общие версии через catalog).
+- **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
+- **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
+- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → клиентский SDK на TypeScript 6.0.3.
+- **Качество кода:** Oxlint 1.98 с `--type-aware` (бэкенд `oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, hk и commitlint.
+- **CI:** GitHub Actions, проверка workflow через jactionlint.
+
+### TypeScript
 
 В проекте зафиксированы две версии TypeScript:
 
 - `apps/api` и `apps/web` используют **TypeScript 7.0.2** (именованный catalog `typescript-7` в `pnpm-workspace.yaml`);
 - корневой пакет, `@call-calendar/sdk` и генератор `@hey-api/openapi-ts` используют **TypeScript 6.0.3** (основной catalog `typescript:`).
 
-Такое разделение выбрано после проверки TypeScript 7.0.2: `tsc --noEmit`, сборка и тесты в приложениях проходят на TS 7, а генерация SDK воспроизводимо работает с TS 6 в пакете SDK.
-
-Для type-aware линтинга установлен `oxlint-tsgolint` 7.0.2009, а задачи `mise run lint`, `mise run check` и pre-commit-шаг `oxlint` запускают `oxlint --type-aware --deny-warnings`.
+Такое разделение выбрано после проверки TypeScript 7.0.2: `tsc --noEmit`, сборка и тесты в приложениях проходят на TS 7, а генерация SDK воспроизводимо работает с TS 6 в пакете SDK. Type-aware линтинг включён через `oxlint --type-aware` и `oxlint-tsgolint` 7.0.2009.
 
 Проверка версий TypeScript по пакетам:
 
@@ -18,3 +25,129 @@ pnpm --filter @call-calendar/api exec tsc --version
 pnpm --filter @call-calendar/web exec tsc --version
 pnpm --filter @call-calendar/sdk exec tsc --version
 ```
+
+## Установка
+
+Требуется установленный mise. Для первичной установки инструментов, зависимостей, генерации файлов и git-хуков:
+
+```bash
+mise install
+mise run setup
+```
+
+`mise install` устанавливает зафиксированные в `mise.toml` версии инструментов и запускает hook `postinstall` → `mise run setup`. Задача `setup` идемпотентна и выполняет:
+
+- `pnpm install --frozen-lockfile`;
+- `mise run generate`;
+- `hk install --mise`.
+
+## Запуск
+
+Локальный запуск API и фронтенда:
+
+```bash
+mise run dev
+```
+
+Команда запускает daemons `api` и `web`, печатает статус и URL и завершается с кодом `0`; сами сервисы продолжают работать:
+
+- API: `http://127.0.0.1:8080`, health-check `/health`;
+- фронтенд: `http://localhost:5173`, proxy `/health` и `/api` → `http://127.0.0.1:8080`.
+
+Управление daemons:
+
+```bash
+mise daemons start
+mise daemons status
+mise daemons logs api
+mise daemons logs web
+mise daemons stop api
+mise daemons stop web
+mise daemons stop
+```
+
+Долгоживущие задачи `mise run dev:api` и `mise run dev:web` также можно запускать напрямую.
+
+## Проверки
+
+Перед завершением любого изменения обязательно выполните:
+
+```bash
+mise run check
+```
+
+`mise run check` — единая точка входа локально и в CI (`.github/workflows/ci.yml`). Она включает:
+
+1. проверку формата (`oxfmt --check .`);
+2. type-aware линтер (`oxlint --type-aware --deny-warnings .`);
+3. проверку типов (`tsc --noEmit`) по пакетам SDK, API и web;
+4. проверку актуальности generated-файлов;
+5. тесты Vitest;
+6. сборку API и web;
+7. `jactionlint` по `.github/workflows/ci.yml`;
+8. commitlint по диапазону новых коммитов через `scripts/check-commits.mjs`.
+
+Отдельные задачи:
+
+```bash
+mise run format        # применить форматирование oxfmt
+mise run format:check  # проверить форматирование
+mise run lint          # type-aware Oxlint
+mise run typecheck     # tsc --noEmit по пакетам
+mise run test          # Vitest
+mise run build         # сборка API и web
+mise run generate      # перегенерировать OpenAPI и SDK
+mise run fix           # безопасные автоисправления oxfmt и oxlint --fix
+mise run jactionlint   # проверить .github/workflows/ci.yml
+mise run commits:check # проверить сообщения новых коммитов
+```
+
+`mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок.
+
+### Generated-файлы
+
+Сгенерированные файлы:
+
+- `packages/contract/openapi.yaml`;
+- `packages/sdk/src`.
+
+Они коммитятся, содержат заголовок `DO NOT EDIT`, исключены из `oxfmt`/`oxlint` и проверяются на актуальность в `mise run check`. Вручную их редактировать нельзя. Меняйте исходники:
+
+- `packages/contract/main.tsp` и `packages/contract/tspconfig.yaml` — контракт TypeSpec и настройки OpenAPI;
+- `packages/sdk/openapi-ts.config.ts` — настройки генерации SDK.
+
+После изменения исходников выполните `mise run generate` и закоммитьте обновлённые generated-файлы.
+
+## Устройство проекта
+
+```text
+apps/api/           @call-calendar/api — Fastify API
+apps/web/           @call-calendar/web — Vite + React + Mantine
+packages/contract/  @call-calendar/contract — TypeSpec-контракт и openapi.yaml
+packages/sdk/       @call-calendar/sdk — сгенерированный TypeScript SDK
+scripts/            служебные скрипты генерации и проверки коммитов
+mise.toml           версии инструментов, задачи, daemons и hooks
+hk.pkl              git-хуки hk (pre-commit, pre-push, commit-msg)
+pnpm-workspace.yaml pnpm workspaces и catalog версий
+```
+
+## Коммиты
+
+Используйте **Conventional Commits**, например:
+
+```text
+feat(api): add booking confirmation
+fix(web): handle unavailable API
+chore: update dependencies
+docs: update contributing guide
+```
+
+Формат сообщения проверяется commitlint в `commit-msg` хуке и в `mise run check`. Merge-коммиты при проверке диапазона пропускаются; при squash/rebase итоговое сообщение коммита также должно соответствовать Conventional Commits.
+
+## Git-хуки
+
+`hk install --mise` устанавливает три хука:
+
+- `pre-commit`: быстрые проверки staged-файлов — `oxfmt --check` и type-aware `oxlint`;
+- `pre-push`: полный `mise run check`;
+- `commit-msg`: проверка сообщения коммита через commitlint.

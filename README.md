@@ -25,7 +25,12 @@
 
 ## Стек
 
-TBD.
+- **Окружение:** mise, Node.js 26.15.0, pnpm 12.29.0, pnpm workspaces (`@call-calendar/*`, общие версии через `catalog`).
+- **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
+- **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
+- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → TypeScript SDK (генератор работает на TypeScript 6.0.3).
+- **Качество кода:** Oxlint 1.98 с `--type-aware` (`oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, hk и commitlint.
+- **CI:** GitHub Actions и jactionlint.
 
 ## Установка
 
@@ -49,7 +54,40 @@ cd ai-for-developers-project-386
 
 ## Использование
 
-TBD.
+Установка инструментов, зависимостей, генерация файлов и установка git-хуков:
+
+```bash
+mise install
+mise run setup
+```
+
+Локальный запуск API и фронтенда:
+
+```bash
+mise run dev
+```
+
+Команда запускает API на `http://127.0.0.1:8080` и фронтенд на `http://localhost:5173`, печатает статус и URL и завершается, оставляя сервисы работать как daemons. Управление daemons:
+
+```bash
+mise daemons start
+mise daemons status
+mise daemons logs api
+mise daemons logs web
+mise daemons stop
+```
+
+Перед завершением изменений выполните единую проверку:
+
+```bash
+mise run check
+```
+
+Она запускает форматирование, type-aware линтер, проверку типов, проверку актуальности сгенерированных файлов, тесты, сборку, jactionlint и commitlint. Отдельные команды: `mise run test`, `mise run lint`, `mise run fix`, `mise run generate`.
+
+Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` генерируются автоматически и вручную не редактируются.
+
+Подробные команды, правила коммитов и устройство проекта описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Время и доступность
 
