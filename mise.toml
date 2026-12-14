@@ -46,7 +46,7 @@ run = "exec ./node_modules/.bin/vite"
 
 [tasks.lint]
 description = "Lint project files"
-run = "oxlint --deny-warnings ."
+run = "oxlint --type-aware --deny-warnings ."
 
 [tasks.format]
 description = "Format project files"
@@ -99,4 +99,4 @@ run = [
 
 [tasks.fix]
 description = "Apply safe automatic fixes"
-run = ["oxfmt .", "oxlint --fix ."]
+run = ["oxfmt .", "oxlint --type-aware --fix ."]

@@ -15,7 +15,7 @@
   "devDependencies": {
     "@call-calendar/sdk": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:",
+    "typescript": "catalog:typescript-7",
     "vitest": "catalog:"
   }
 }

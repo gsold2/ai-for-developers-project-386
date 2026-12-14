@@ -49,7 +49,7 @@ function describeChanges(before, after) {
   const changes = [];
   const files = new Set([...before.keys(), ...after.keys()]);
 
-  for (const file of [...files].sort()) {
+  for (const file of [...files].sort((a, b) => a.localeCompare(b))) {
     if (!before.has(file)) {
       changes.push(`+ ${file}`);
     } else if (!after.has(file)) {

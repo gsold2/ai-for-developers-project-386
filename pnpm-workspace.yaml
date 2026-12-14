@@ -16,11 +16,16 @@ catalog:
   "@typespec/openapi3": 1.19.0
   "@vitejs/plugin-react": 6.3.1
   fastify: 5.12.9
+  oxlint-tsgolint: 7.0.2009
   react: 19.3.1
   react-dom: 19.3.1
   typescript: 6.0.3
   vite: 8.4.3
   vitest: 5.1.2
+
+catalogs:
+  typescript-7:
+    typescript: 7.0.2
 
 minimumReleaseAgeExclude:
   - "@types/react@19.3.4"

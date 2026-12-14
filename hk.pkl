@@ -55,7 +55,7 @@ hooks {
       ["oxlint"] {
         glob = oxlintFiles
         exclude = excludedFiles
-        check = "mise exec -- oxlint --deny-warnings {{files}}"
+        check = "mise exec -- oxlint --type-aware --deny-warnings {{files}}"
       }
     }
   }
