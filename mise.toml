@@ -23,7 +23,7 @@ ready_port = 5173
 
 [tasks.setup]
 description = "Install dependencies, generate artifacts, and install git hooks"
-run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install"]
+run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install --mise"]
 
 [tasks.generate]
 description = "Generate contract and SDK artifacts"
@@ -70,15 +70,32 @@ run = "pnpm --filter @call-calendar/api run test"
 
 [tasks.build]
 description = "Build applications"
-run = "pnpm --filter @call-calendar/web run build"
+run = ["pnpm --filter @call-calendar/api run build", "pnpm --filter @call-calendar/web run build"]
 
 [tasks."generated:check"]
 description = "Verify contract and SDK generated files are up to date"
 run = "node scripts/check-generated.mjs"
 
+[tasks.jactionlint]
+description = "Lint the CI workflow"
+run = "jactionlint .github/workflows/ci.yml"
+
+[tasks."commits:check"]
+description = "Validate commit messages with commitlint"
+run = "node scripts/check-commits.mjs"
+
 [tasks.check]
-description = "Run all current checks"
-run = ["mise run format:check", "mise run lint", "mise run generated:check", "mise run test"]
+description = "Run all checks"
+run = [
+  "mise run format:check",
+  "mise run lint",
+  "mise run typecheck",
+  "mise run generated:check",
+  "mise run test",
+  "mise run build",
+  "mise run jactionlint",
+  "mise run commits:check",
+]
 
 [tasks.fix]
 description = "Apply safe automatic fixes"

@@ -1,7 +1,78 @@
 amends "hk:/Config.pkl"
 
+local oxfmtFiles = List(
+  "**/*.js",
+  "**/*.mjs",
+  "**/*.cjs",
+  "**/*.ts",
+  "**/*.mts",
+  "**/*.cts",
+  "**/*.jsx",
+  "**/*.tsx",
+  "**/*.json",
+  "**/*.jsonc",
+  "**/*.yaml",
+  "**/*.yml",
+  "**/*.toml",
+  "**/*.md",
+  "**/*.html",
+  "**/*.css",
+)
+
+local oxlintFiles = List(
+  "**/*.js",
+  "**/*.mjs",
+  "**/*.cjs",
+  "**/*.ts",
+  "**/*.mts",
+  "**/*.cts",
+  "**/*.jsx",
+  "**/*.tsx",
+)
+
+local excludedFiles = List(
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/coverage/**",
+  "packages/contract/openapi.yaml",
+  "packages/sdk/src/**",
+  "pnpm-lock.yaml",
+  ".github/**",
+  ".idea/**",
+  "README.md",
+  "docs/**",
+)
+
 hooks {
   ["pre-commit"] {
-    steps {}
+    fix = false
+    steps {
+      ["oxfmt"] {
+        glob = oxfmtFiles
+        exclude = excludedFiles
+        check = "mise exec -- oxfmt --check --no-error-on-unmatched-pattern {{files}}"
+      }
+      ["oxlint"] {
+        glob = oxlintFiles
+        exclude = excludedFiles
+        check = "mise exec -- oxlint --deny-warnings {{files}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+        exclusive = true
+      }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "mise exec -- pnpm exec commitlint --edit {{commit_msg_file}}"
+        exclusive = true
+      }
+    }
   }
 }
