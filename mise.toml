@@ -17,6 +17,10 @@ postinstall = { task = "setup" }
 task = "dev:api"
 ready_port = 8080
 
+[daemons.web]
+task = "dev:web"
+ready_port = 5173
+
 [tasks.setup]
 description = "Install dependencies, generate artifacts, and install git hooks"
 run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install"]
@@ -27,8 +31,8 @@ run = "node scripts/generate.mjs"
 
 [tasks.dev]
 description = "Start local development services"
-daemons = "api"
-run = "mise daemons status && echo 'API: http://127.0.0.1:8080'"
+daemons = ["api", "web"]
+run = "mise daemons status && echo 'API: http://127.0.0.1:8080' && echo 'Web: http://localhost:5173'"
 
 [tasks."dev:api"]
 description = "Start the API development server"
@@ -37,7 +41,8 @@ run = "exec node src/server.ts"
 
 [tasks."dev:web"]
 description = "Start the web development server"
-run = "echo 'dev:web: web server is not configured yet'"
+dir = "apps/web"
+run = "exec ./node_modules/.bin/vite"
 
 [tasks.lint]
 description = "Lint project files"
@@ -56,6 +61,7 @@ description = "Type-check packages"
 run = [
   "pnpm --filter @call-calendar/sdk run typecheck",
   "pnpm --filter @call-calendar/api run typecheck",
+  "pnpm --filter @call-calendar/web run typecheck",
 ]
 
 [tasks.test]
@@ -64,7 +70,7 @@ run = "pnpm --filter @call-calendar/api run test"
 
 [tasks.build]
 description = "Build applications"
-run = "echo 'build: package builds are not configured yet'"
+run = "pnpm --filter @call-calendar/web run build"
 
 [tasks."generated:check"]
 description = "Verify contract and SDK generated files are up to date"
