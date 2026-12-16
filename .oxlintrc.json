@@ -6,6 +6,7 @@
     "**/coverage/**",
     "**/*.tsbuildinfo",
     "packages/contract/openapi.yaml",
-    "packages/sdk/src/**"
+    "packages/sdk/src/**",
+    ".agents/**"
   ]
 }

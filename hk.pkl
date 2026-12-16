@@ -41,6 +41,7 @@ local excludedFiles = List(
   ".idea/**",
   "README.md",
   "docs/**",
+  ".agents/**",
 )
 
 hooks {
