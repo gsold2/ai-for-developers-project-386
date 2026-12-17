@@ -78,7 +78,7 @@ run = "node scripts/check-generated.mjs"
 
 [tasks.jactionlint]
 description = "Lint the CI workflow"
-run = "jactionlint .github/workflows/ci.yml"
+run = "jactionlint .github/workflows/ci.yml .github/workflows/opencode.yml .github/workflows/opencode-triage.yml .github/workflows/opencode-review.yml .github/workflows/opencode-audit.yml"
 
 [tasks."commits:check"]
 description = "Validate commit messages with commitlint"
