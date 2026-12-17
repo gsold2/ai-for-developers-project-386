@@ -16,6 +16,55 @@
 
 ## Правила
 
-- Коммиты — Conventional Commits (`type(scope): summary`).
 - Не редактируйте вручную `packages/contract/openapi.yaml` и `packages/sdk/src`: меняйте исходники контракта/SDK и запускайте `mise run generate`.
 - Не отключайте lint-правила ради прохождения проверок.
+
+## Коммиты
+
+Формат: `type(scope): summary` по Conventional Commits. Scope необязателен; без scope формат — `type: summary`.
+
+- `type` пишется строчными буквами (проверяется commitlint).
+- `scope` пишется строчными буквами по договорённости; список ниже — соглашение проекта.
+- `summary` — короткое описание в повелительном наклонении с маленькой буквы, без точки в конце.
+- Заголовок коммита — не длиннее 100 символов. Строки тела и сносок — не длиннее 100 символов.
+- Один коммит — одно логическое изменение; изменения в API и web лучше разбивать на отдельные коммиты.
+- Ломающие изменения помечаются `!`: `feat(api)!: change response format`.
+
+Допустимые типы:
+
+- `feat` — новая функциональность;
+- `fix` — исправление ошибки;
+- `refactor` — рефакторинг без изменения поведения;
+- `perf` — улучшение производительности;
+- `test` — тесты;
+- `docs` — документация;
+- `build` — сборка, конфигурация сборки и зависимости;
+- `ci` — GitHub Actions и CI;
+- `chore` — служебные изменения;
+- `style` — только форматирование;
+- `revert` — откат изменений.
+
+Допустимые scope (соглашение проекта):
+
+- `api` — `apps/api`;
+- `web` — `apps/web`;
+- `contract` — `packages/contract`, включая TypeSpec и перегенерированные контракт/SDK;
+- `sdk` — конфигурация и код `packages/sdk`;
+- `docs` — `docs/` и `README.md`;
+- `tooling` — `mise.toml`, `scripts/`, конфиги линтера/форматтера и служебные инструменты;
+- `deps` — зависимости и `pnpm-lock.yaml`.
+
+Scope не указывается для глобальных изменений: `docs: ...`, `ci: ...`, `chore: ...`.
+
+Примеры:
+
+```text
+feat(api): add booking cancellation
+fix(api): reject empty guest name
+feat(web): add booking form
+refactor(api): extract booking validation
+test(api): add conflict scenario
+ci: add opencode github workflows
+chore(tooling): update jactionlint task
+build(deps): update vitest
+```
