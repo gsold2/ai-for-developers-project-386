@@ -68,3 +68,17 @@ ci: add opencode github workflows
 chore(tooling): update jactionlint task
 build(deps): update vitest
 ```
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`gsold2/ai-for-developers-project-386`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role triage vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout. See `docs/agents/domain.md`.
