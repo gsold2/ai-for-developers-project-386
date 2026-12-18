@@ -9,6 +9,7 @@ pitchfork = "2.38.0"
 jactionlint = "2.7.1"
 oxlint = "1.98.0"
 oxfmt = "0.83.0"
+gh = "2.108.0"
 
 [hooks]
 postinstall = { task = "setup" }
