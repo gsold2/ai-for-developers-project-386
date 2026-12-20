@@ -67,7 +67,7 @@ run = [
 
 [tasks.test]
 description = "Run tests"
-run = "pnpm --filter @call-calendar/api run test"
+run = ["pnpm --filter @call-calendar/api run test", "pnpm --filter @call-calendar/web run test"]
 
 [tasks.build]
 description = "Build applications"
