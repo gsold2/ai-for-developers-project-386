@@ -216,6 +216,8 @@ mise run check
 
 Релизы готовит `release-please` по workflow `.github/workflows/release-please.yml`. Workflow запускается только на push в ветку `main`, использует существующий секрет `AGENT_GITHUB_TOKEN` (общий с автоматизацией OpenCode; новые секреты не создаются) и запрашивает только права на содержимое, pull request и issues. Действия workflow закреплены полным SHA.
 
+У `AGENT_GITHUB_TOKEN` подтверждены права `Contents: Read and write`, `Pull requests: Read and write` и `Issues: Read and write`, поэтому `skip-labeling` не включён. Срок действия и ротация токена общие с автоматизацией OpenCode: владелец заранее продлевает или перевыпускает токен в GitHub и обновляет значение секрета `AGENT_GITHUB_TOKEN` в настройках репозитория. Значения токенов не коммитятся и не выводятся в логи.
+
 - Начальная версия в manifest — `0.0.0`, а `bootstrap-sha` ограничивает первый changelog коммитами начиная с настроенного коммита.
 - Включён `bump-minor-pre-major`: до `1.0.0` ломающие изменения повышают minor, а переход на `1.0.0` выполняется только явно через `Release-As`.
 - После push новых `feat`, `fix` и других Conventional Commits в `main` workflow создаёт или обновляет release PR с новой версией, manifest и `CHANGELOG.md`. CI запускается на release PR обычным образом; release PR не мержится автоматически.
