@@ -218,7 +218,7 @@ mise run check
 
 У `AGENT_GITHUB_TOKEN` подтверждены права `Contents: Read and write`, `Pull requests: Read and write` и `Issues: Read and write`, поэтому `skip-labeling` не включён. Срок действия и ротация токена общие с автоматизацией OpenCode: владелец заранее продлевает или перевыпускает токен в GitHub и обновляет значение секрета `AGENT_GITHUB_TOKEN` в настройках репозитория. Значения токенов не коммитятся и не выводятся в логи.
 
-- Начальная версия в manifest — `0.0.0`, а `bootstrap-sha` ограничивает первый changelog коммитами начиная с настроенного коммита.
+- Начальная версия в manifest — `0.0.0`, первый релиз задаётся `initial-version: 0.1.0`, а `bootstrap-sha` ограничивает первый changelog коммитами начиная с настроенного коммита.
 - Включён `bump-minor-pre-major`: до `1.0.0` ломающие изменения повышают minor, а переход на `1.0.0` выполняется только явно через `Release-As`.
 - После push новых `feat`, `fix` и других Conventional Commits в `main` workflow создаёт или обновляет release PR с новой версией, manifest и `CHANGELOG.md`. CI запускается на release PR обычным образом; release PR не мержится автоматически.
 - После merge release PR `release-please` создаёт тег `vX.Y.Z` и GitHub Release с общим changelog.
