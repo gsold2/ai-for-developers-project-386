@@ -43,6 +43,12 @@ export function HomePage() {
                 <Button component={Link} to="/booking" size="lg">
                   Записаться
                 </Button>
+                <Button component={Link} to="/my-bookings" variant="light" size="lg">
+                  Мои встречи
+                </Button>
+                <Button component={Link} to="/admin" variant="subtle" size="lg">
+                  Админка
+                </Button>
               </Group>
             </Stack>
 

@@ -1,22 +1,26 @@
-import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import * as sdk from "@call-calendar/sdk";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
-import { App } from "./App";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderAt } from "./test/renderApp";
+import { resolveSuccess } from "./test/mocks";
 
-function renderAt(path: string) {
-  return render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </MantineProvider>,
-  );
-}
+vi.mock("@call-calendar/sdk", () => ({
+  createBooking: vi.fn(),
+  createEventType: vi.fn(),
+  getEventTypeSlots: vi.fn(),
+  healthCheck: vi.fn(),
+  listEventTypes: vi.fn(),
+  listGuestBookings: vi.fn(),
+  listOwnerBookings: vi.fn(),
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe("App routes", () => {
-  it("renders the home page with a description and booking links", () => {
+  it("renders the home page with booking, my bookings, and admin links", () => {
     renderAt("/");
 
     expect(
@@ -24,35 +28,49 @@ describe("App routes", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Сервис записи на встречи без регистрации/)).toBeInTheDocument();
 
-    const ctaLinks = screen.getAllByRole("link", { name: "Записаться" });
-    expect(ctaLinks.length).toBeGreaterThan(0);
-    for (const link of ctaLinks) {
+    const bookingLinks = screen.getAllByRole("link", { name: "Записаться" });
+    expect(bookingLinks.length).toBeGreaterThan(0);
+    for (const link of bookingLinks) {
       expect(link).toHaveAttribute("href", "/booking");
     }
+    expect(screen.getByRole("link", { name: "Мои встречи" })).toHaveAttribute(
+      "href",
+      "/my-bookings",
+    );
+    expect(screen.getByRole("link", { name: "Админка" })).toHaveAttribute("href", "/admin");
   });
 
-  it("navigates to the booking placeholder from the home page", async () => {
+  it("navigates to the admin page from the home page", async () => {
+    const user = userEvent.setup();
+    vi.mocked(sdk.listEventTypes).mockResolvedValue(resolveSuccess({ items: [] }) as never);
+    renderAt("/");
+
+    await user.click(screen.getByRole("link", { name: "Админка" }));
+
+    expect(await screen.findByText("Владелец календаря")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Типы событий" }),
+    ).toBeInTheDocument();
+  });
+
+  it("navigates to my bookings from the home page", async () => {
     const user = userEvent.setup();
     renderAt("/");
 
-    const ctaLink = screen.getAllByRole("link", { name: "Записаться" })[0];
-    if (!ctaLink) {
-      throw new Error("Expected a booking call-to-action link");
-    }
-
-    await user.click(ctaLink);
+    await user.click(screen.getByRole("link", { name: "Мои встречи" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Запись на встречу" }),
+      await screen.findByRole("heading", { level: 1, name: "Мои встречи" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/находится в разработке/)).toBeInTheDocument();
   });
 
-  it("redirects unknown routes to the home page", () => {
+  it("redirects unknown routes to the home page", async () => {
     renderAt("/unknown");
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Календарь звонков" }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Календарь звонков" }),
+      ).toBeInTheDocument();
+    });
   });
 });
