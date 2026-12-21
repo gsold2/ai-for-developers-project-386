@@ -46,6 +46,9 @@ jobs:
         run: |
           opencode run --standalone --auto --archived --model opencode/deepseek-v4.1-flash "
             Review the codebase for TODO, FIXME, and HACK comments.
+            Ignore generated files: packages/sdk/src/**, packages/contract/openapi.yaml,
+            pnpm-lock.yaml, and files with a "DO NOT EDIT" header. Review only
+            hand-maintained source and configuration files.
             Search existing issues before creating a task for a new finding.
             Do not repeat an issue or an unchanged comment.
             Include evidence, a proposed action and a link to this run, $RUN_URL.
