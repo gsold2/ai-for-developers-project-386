@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthCheckData, HealthCheckResponses } from './types.gen';
+import type { CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateEventTypeData, CreateEventTypeErrors, CreateEventTypeResponses, GetEventTypeSlotsData, GetEventTypeSlotsErrors, GetEventTypeSlotsResponses, HealthCheckData, HealthCheckResponses, ListEventTypesData, ListEventTypesResponses, ListGuestBookingsData, ListGuestBookingsErrors, ListGuestBookingsResponses, ListOwnerBookingsData, ListOwnerBookingsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,5 +17,49 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * List upcoming bookings for a guest by name.
+ */
+export const listGuestBookings = <ThrowOnError extends boolean = false>(options: Options<ListGuestBookingsData, ThrowOnError>): RequestResult<ListGuestBookingsResponses, ListGuestBookingsErrors, ThrowOnError> => (options.client ?? client).get<ListGuestBookingsResponses, ListGuestBookingsErrors, ThrowOnError>({ url: '/api/bookings', ...options });
+
+/**
+ * Create a booking for an available slot.
+ */
+export const createBooking = <ThrowOnError extends boolean = false>(options: Options<CreateBookingData, ThrowOnError>): RequestResult<CreateBookingResponses, CreateBookingErrors, ThrowOnError> => (options.client ?? client).post<CreateBookingResponses, CreateBookingErrors, ThrowOnError>({
+    url: '/api/bookings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List all event types in creation order.
+ */
+export const listEventTypes = <ThrowOnError extends boolean = false>(options?: Options<ListEventTypesData, ThrowOnError>): RequestResult<ListEventTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListEventTypesResponses, unknown, ThrowOnError>({ url: '/api/event-types', ...options });
+
+/**
+ * Get the 14-day availability window for an event type.
+ */
+export const getEventTypeSlots = <ThrowOnError extends boolean = false>(options: Options<GetEventTypeSlotsData, ThrowOnError>): RequestResult<GetEventTypeSlotsResponses, GetEventTypeSlotsErrors, ThrowOnError> => (options.client ?? client).get<GetEventTypeSlotsResponses, GetEventTypeSlotsErrors, ThrowOnError>({ url: '/api/event-types/{id}/slots', ...options });
+
+/**
+ * List all upcoming bookings for the calendar owner.
+ */
+export const listOwnerBookings = <ThrowOnError extends boolean = false>(options?: Options<ListOwnerBookingsData, ThrowOnError>): RequestResult<ListOwnerBookingsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListOwnerBookingsResponses, unknown, ThrowOnError>({ url: '/api/owner/bookings', ...options });
+
+/**
+ * Create an event type.
+ */
+export const createEventType = <ThrowOnError extends boolean = false>(options: Options<CreateEventTypeData, ThrowOnError>): RequestResult<CreateEventTypeResponses, CreateEventTypeErrors, ThrowOnError> => (options.client ?? client).post<CreateEventTypeResponses, CreateEventTypeErrors, ThrowOnError>({
+    url: '/api/owner/event-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 export const healthCheck = <ThrowOnError extends boolean = false>(options?: Options<HealthCheckData, ThrowOnError>): RequestResult<HealthCheckResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthCheckResponses, unknown, ThrowOnError>({ url: '/health', ...options });

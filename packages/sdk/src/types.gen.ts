@@ -4,9 +4,302 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type BadRequestError = {
+    code: 'BAD_REQUEST';
+    message: string;
+};
+
+export type Booking = {
+    /**
+     * Booking identifier as UUID v7.
+     */
+    bookingId: string;
+    eventTypeId: string;
+    eventTypeTitle: string;
+    guestName: string;
+    /**
+     * Meeting start as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+     */
+    start: WallDateTime;
+    /**
+     * Meeting end as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+     */
+    end: WallDateTime;
+};
+
+export type BookingList = {
+    items: Array<Booking>;
+};
+
+/**
+ * Calendar date in the owner's timezone: YYYY-MM-DD.
+ */
+export type CalendarDate = string;
+
+export type ConflictError = {
+    code: 'CONFLICT';
+    message: string;
+};
+
+export type CreateBookingRequest = {
+    /**
+     * Identifier of the selected event type.
+     */
+    eventTypeId: string;
+    /**
+     * Guest name: normalized to NFC, trimmed by Unicode White_Space, 1 to 100 code points.
+     */
+    guestName: string;
+    /**
+     * Meeting start as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+     */
+    start: WallDateTime;
+};
+
+export type CreateEventTypeRequest = {
+    /**
+     * Unique owner-defined slug: lowercase Latin letters, digits, and single hyphens.
+     */
+    id: string;
+    /**
+     * Event title, trimmed by Unicode White_Space, 1 to 100 code points.
+     */
+    title: string;
+    /**
+     * Optional event description; null, missing, or blank values become an empty string.
+     */
+    description?: string | null;
+    /**
+     * Duration in minutes: positive integer, multiple of 15, not more than 540.
+     */
+    durationMinutes: number;
+};
+
+export type DaySlots = {
+    /**
+     * Calendar date in the owner's timezone, YYYY-MM-DD.
+     */
+    date: CalendarDate;
+    slots: Array<Slot>;
+};
+
+export type ErrorResponse = {
+    code: 'BAD_REQUEST' | 'NOT_FOUND' | 'CONFLICT' | 'VALIDATION_ERROR';
+    message: string;
+};
+
+export type EventType = {
+    /**
+     * Unique owner-defined slug: lowercase Latin letters, digits, and single hyphens.
+     */
+    id: string;
+    /**
+     * Event title, trimmed by Unicode White_Space, 1 to 100 code points.
+     */
+    title: string;
+    /**
+     * Event description, always present as a string; empty when not provided.
+     */
+    description: string;
+    /**
+     * Duration in minutes: positive integer, multiple of 15, not more than 540.
+     */
+    durationMinutes: number;
+};
+
+export type EventTypeList = {
+    items: Array<EventType>;
+};
+
 export type HealthResponse = {
     status: 'ok';
 };
+
+export type NotFoundError = {
+    code: 'NOT_FOUND';
+    message: string;
+};
+
+export type Slot = {
+    /**
+     * Slot start as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+     */
+    start: WallDateTime;
+    /**
+     * Slot end as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+     */
+    end: WallDateTime;
+};
+
+export type SlotsResponse = {
+    days: Array<DaySlots>;
+};
+
+export type ValidationError = {
+    code: 'VALIDATION_ERROR';
+    message: string;
+};
+
+/**
+ * Wall-clock date and time in the owner's timezone without timezone offset: YYYY-MM-DDTHH:mm.
+ */
+export type WallDateTime = string;
+
+export type ListGuestBookingsData = {
+    body?: never;
+    path?: never;
+    query: {
+        guestName: string;
+    };
+    url: '/api/bookings';
+};
+
+export type ListGuestBookingsErrors = {
+    /**
+     * Client error
+     */
+    422: ValidationError;
+};
+
+export type ListGuestBookingsError = ListGuestBookingsErrors[keyof ListGuestBookingsErrors];
+
+export type ListGuestBookingsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: BookingList;
+};
+
+export type ListGuestBookingsResponse = ListGuestBookingsResponses[keyof ListGuestBookingsResponses];
+
+export type CreateBookingData = {
+    body: CreateBookingRequest;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type CreateBookingErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: BadRequestError;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: NotFoundError;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ConflictError;
+    /**
+     * Client error
+     */
+    422: ValidationError;
+};
+
+export type CreateBookingError = CreateBookingErrors[keyof CreateBookingErrors];
+
+export type CreateBookingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type CreateBookingResponse = CreateBookingResponses[keyof CreateBookingResponses];
+
+export type ListEventTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/event-types';
+};
+
+export type ListEventTypesResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: EventTypeList;
+};
+
+export type ListEventTypesResponse = ListEventTypesResponses[keyof ListEventTypesResponses];
+
+export type GetEventTypeSlotsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}/slots';
+};
+
+export type GetEventTypeSlotsErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: NotFoundError;
+};
+
+export type GetEventTypeSlotsError = GetEventTypeSlotsErrors[keyof GetEventTypeSlotsErrors];
+
+export type GetEventTypeSlotsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: SlotsResponse;
+};
+
+export type GetEventTypeSlotsResponse = GetEventTypeSlotsResponses[keyof GetEventTypeSlotsResponses];
+
+export type ListOwnerBookingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/owner/bookings';
+};
+
+export type ListOwnerBookingsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: BookingList;
+};
+
+export type ListOwnerBookingsResponse = ListOwnerBookingsResponses[keyof ListOwnerBookingsResponses];
+
+export type CreateEventTypeData = {
+    body: CreateEventTypeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/owner/event-types';
+};
+
+export type CreateEventTypeErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: BadRequestError;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ConflictError;
+    /**
+     * Client error
+     */
+    422: ValidationError;
+};
+
+export type CreateEventTypeError = CreateEventTypeErrors[keyof CreateEventTypeErrors];
+
+export type CreateEventTypeResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: EventType;
+};
+
+export type CreateEventTypeResponse = CreateEventTypeResponses[keyof CreateEventTypeResponses];
 
 export type HealthCheckData = {
     body?: never;
