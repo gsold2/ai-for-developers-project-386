@@ -117,15 +117,24 @@ function singleSelection(ref, context) {
   return parseCommitLines(result.stdout);
 }
 
+function commitExists(ref) {
+  const result = runGit(["cat-file", "-e", `${ref}^{commit}`], {
+    allowFailure: true,
+  });
+  return result.status === 0;
+}
+
 function pushSelection(before, after, context) {
   const usableBefore = before && !zeroSha.test(before) ? before : null;
   const usableAfter = after && !zeroSha.test(after) ? after : null;
 
-  if (!usableBefore) {
+  if (!usableBefore || (!isShallowRepository() && !commitExists(usableBefore))) {
     const fallbackRef = usableAfter ?? "HEAD";
     const resolvedFallback = resolveCommitRef(fallbackRef, context);
     console.log(
-      `Push has no usable before commit; checking ${fallbackRef} only (${context}, ${resolvedFallback}).`,
+      usableBefore
+        ? `Push previous commit ${usableBefore} is not available in history (force push); checking ${fallbackRef} only (${context}, ${resolvedFallback}).`
+        : `Push has no usable before commit; checking ${fallbackRef} only (${context}, ${resolvedFallback}).`,
     );
     return singleSelection(fallbackRef, context);
   }
