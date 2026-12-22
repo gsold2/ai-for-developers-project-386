@@ -6,13 +6,13 @@
 
 - Перед завершением изменения обязательно запустите `mise run check`.
 - Запуск локально: `mise run dev` (API `http://127.0.0.1:8080`, web `http://localhost:5173`); остановка daemons — `mise daemons stop`.
-- Тесты: `mise run test`; линтер: `mise run lint`; форматирование: `mise run format`.
+- Тесты: `mise run test` (Vitest) и `mise run test:e2e` (Playwright); установка браузера — `mise run e2e:install`; линтер: `mise run lint`; форматирование: `mise run format`.
 - Генерация контракта и SDK: `mise run generate`.
 - Первичная установка: `mise install` и `mise run setup`.
 
 ## Устройство
 
-`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK. Задачи и версии инструментов описаны в `mise.toml`.
+`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `e2e` — браузерные E2E Playwright (конфигурация — корневой `playwright.config.ts`), `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK. Задачи и версии инструментов описаны в `mise.toml`.
 
 ## Правила
 

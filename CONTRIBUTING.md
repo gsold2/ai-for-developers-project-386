@@ -6,7 +6,7 @@
 - **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
 - **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
 - **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → клиентский SDK на TypeScript 6.0.3.
-- **Качество кода:** Oxlint 1.98 с `--type-aware` (бэкенд `oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, hk и commitlint.
+- **Качество кода:** Oxlint 1.98 с `--type-aware` (бэкенд `oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, Playwright Test 1.66.1 (Chromium), hk и commitlint.
 - **CI:** GitHub Actions, проверка workflow через jactionlint.
 
 ### TypeScript
@@ -40,6 +40,14 @@ mise run setup
 - `pnpm install --frozen-lockfile`;
 - `mise run generate`;
 - `hk install --mise`.
+
+Установка Chromium для браузерных E2E в `mise run setup` не входит. После первичной установки выполните:
+
+```bash
+mise run e2e:install
+```
+
+На Linux при нехватке системных библиотек используйте `pnpm exec playwright install --with-deps chromium`.
 
 ## Запуск
 
@@ -80,12 +88,15 @@ mise run check
 
 1. проверку формата (`oxfmt --check .`);
 2. type-aware линтер (`oxlint --type-aware --deny-warnings .`);
-3. проверку типов (`tsc --noEmit`) по пакетам SDK, API и web;
+3. проверку типов (`tsc --noEmit`) по пакетам SDK, API и web и E2E (`e2e/tsconfig.json`);
 4. проверку актуальности generated-файлов;
 5. тесты Vitest;
 6. сборку API и web;
-7. `jactionlint` по `.github/workflows/ci.yml`;
-8. commitlint по диапазону новых коммитов через `scripts/check-commits.mjs`.
+7. браузерные E2E на Playwright Test;
+8. `jactionlint` по `.github/workflows/ci.yml`;
+9. commitlint по диапазону новых коммитов через `scripts/check-commits.mjs`.
+
+Браузерные E2E поднимают свежие API и web на портах `18080` и `15173` через Playwright `webServer` и не конфликтуют с `mise run dev`. Контракт сценария, оркестрация, настройки стабильности и требования к CI описаны в `docs/spec.md`. В CI Chromium ставится шагом `pnpm exec playwright install --with-deps chromium`, а при падении загружаются артефакты `playwright-report/` и `test-results/`.
 
 Отдельные задачи:
 
@@ -93,8 +104,10 @@ mise run check
 mise run format        # применить форматирование oxfmt
 mise run format:check  # проверить форматирование
 mise run lint          # type-aware Oxlint
-mise run typecheck     # tsc --noEmit по пакетам
+mise run typecheck     # tsc --noEmit по пакетам и E2E
 mise run test          # Vitest
+mise run e2e:install   # установить Chromium для браузерных E2E
+mise run test:e2e      # браузерные E2E на Playwright Test
 mise run build         # сборка API и web
 mise run generate      # перегенерировать OpenAPI и SDK
 mise run fix           # безопасные автоисправления oxfmt и oxlint --fix
@@ -123,9 +136,11 @@ mise run commits:check # проверить сообщения новых ком
 ```text
 apps/api/           @call-calendar/api — Fastify API
 apps/web/           @call-calendar/web — Vite + React + Mantine
+e2e/                браузерные E2E Playwright
 packages/contract/  @call-calendar/contract — TypeSpec-контракт и openapi.yaml
 packages/sdk/       @call-calendar/sdk — сгенерированный TypeScript SDK
 scripts/            служебные скрипты генерации и проверки коммитов
+playwright.config.ts конфигурация браузерных E2E
 mise.toml           версии инструментов, задачи, daemons и hooks
 hk.pkl              git-хуки hk (pre-commit, pre-push, commit-msg)
 pnpm-workspace.yaml pnpm workspaces и catalog версий

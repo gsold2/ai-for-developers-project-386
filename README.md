@@ -29,7 +29,7 @@
 - **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
 - **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
 - **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → TypeScript SDK (генератор работает на TypeScript 6.0.3).
-- **Качество кода:** Oxlint 1.98 с `--type-aware` (`oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, hk и commitlint.
+- **Качество кода:** Oxlint 1.98 с `--type-aware` (`oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, Playwright Test 1.66.1 (Chromium), hk и commitlint.
 - **CI:** GitHub Actions и jactionlint.
 
 ## Установка
@@ -83,7 +83,9 @@ mise daemons stop
 mise run check
 ```
 
-Она запускает форматирование, type-aware линтер, проверку типов, проверку актуальности сгенерированных файлов, тесты, сборку, jactionlint и commitlint. Отдельные команды: `mise run test`, `mise run lint`, `mise run fix`, `mise run generate`.
+Она запускает форматирование, type-aware линтер, проверку типов, проверку актуальности сгенерированных файлов, тесты Vitest, сборку, браузерные E2E, jactionlint и commitlint. Отдельные команды: `mise run test`, `mise run test:e2e`, `mise run lint`, `mise run fix`, `mise run generate`.
+
+Для браузерных E2E один раз установите Chromium командой `mise run e2e:install` (на Linux при нехватке системных библиотек — `pnpm exec playwright install --with-deps chromium`). `mise run setup` браузер не устанавливает; при его отсутствии `mise run test:e2e` и `mise run check` завершаются ошибкой Playwright.
 
 Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` генерируются автоматически и вручную не редактируются.
 
@@ -202,9 +204,11 @@ mise run check
 
 ## Тестирование
 
-- Принятая стратегия — API E2E через реальный HTTP и сгенерированный SDK и компонентные тесты веб-интерфейса с подменённым SDK. Браузерные E2E не используются.
+- Принятая стратегия — API E2E через реальный HTTP и сгенерированный SDK, компонентные тесты веб-интерфейса с подменённым SDK и браузерный E2E основного сценария бронирования на Playwright Test (`@playwright/test` 1.66.1, Chromium).
 - API-тесты создают изолированное приложение с чистыми данными и фиксированными часами, проверяют расписание, валидацию, конфликты, параллельные бронирования и списки.
 - Компонентные тесты проверяют каталог, календарь, бронирование, конфликт, подтверждение, списки и админку без реального сервера.
+- Браузерный E2E проходит путь гостя от каталога до подтверждения и проверяет появление встречи в списке владельца на `/admin/bookings`. Полный контракт сценария, требования к окружению, проверкам и CI описаны в `docs/spec.md`.
+- Для запуска браузерных E2E установите Chromium через `mise run e2e:install`, затем выполните `mise run test:e2e`. В CI Chromium устанавливается шагом `pnpm exec playwright install --with-deps chromium`, а при падении загружаются артефакты `playwright-report/` и `test-results/`.
 
 ## Спецификация
 
