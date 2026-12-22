@@ -279,6 +279,9 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009

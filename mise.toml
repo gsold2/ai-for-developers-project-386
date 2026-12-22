@@ -63,11 +63,20 @@ run = [
   "pnpm --filter @call-calendar/sdk run typecheck",
   "pnpm --filter @call-calendar/api run typecheck",
   "pnpm --filter @call-calendar/web run typecheck",
+  "pnpm exec tsc -p e2e/tsconfig.json --noEmit",
 ]
 
 [tasks.test]
 description = "Run tests"
 run = ["pnpm --filter @call-calendar/api run test", "pnpm --filter @call-calendar/web run test"]
+
+[tasks."e2e:install"]
+description = "Install Chromium for browser E2E"
+run = "pnpm exec playwright install chromium"
+
+[tasks."test:e2e"]
+description = "Run browser E2E tests"
+run = "pnpm exec playwright test"
 
 [tasks.build]
 description = "Build applications"
@@ -94,6 +103,7 @@ run = [
   "mise run generated:check",
   "mise run test",
   "mise run build",
+  "mise run test:e2e",
   "mise run jactionlint",
   "mise run commits:check",
 ]
