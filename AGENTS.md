@@ -7,18 +7,18 @@
 - Перед завершением изменения обязательно запустите `mise run check`.
 - Запуск локально: `mise run dev` (API `http://127.0.0.1:8080`, web `http://localhost:5173`); остановка daemons — `mise daemons stop`.
 - Тесты: `mise run test` (Vitest) и `mise run test:e2e` (Playwright); установка браузера — `mise run e2e:install`; линтер: `mise run lint`; форматирование: `mise run format`.
-- Генерация контракта, SDK и серверных типов контракта: `mise run generate`.
+- Генерация контракта, SDK, серверных типов и схем контракта: `mise run generate`.
 - Первичная установка: `mise install` и `mise run setup`.
 
 ## Устройство
 
-`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `e2e` — браузерные E2E Playwright (конфигурация — корневой `playwright.config.ts`), `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK и типы контракта, которые также использует `apps/api`. Задачи и версии инструментов описаны в `mise.toml`.
+`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `e2e` — браузерные E2E Playwright (конфигурация — корневой `playwright.config.ts`), `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK, типы контракта (их также использует `apps/api`) и схемы контракта. Задачи и версии инструментов описаны в `mise.toml`.
 
 ## Правила
 
 - Не редактируйте вручную `packages/contract/openapi.yaml` и `packages/sdk/src`: меняйте исходники контракта/SDK и запускайте `mise run generate`.
 - Не дублируйте вручную типы сущностей, запросов, ответов и ошибок контракта в `apps/api`: импортируйте их как типы из `@call-calendar/sdk`.
-- Не отключайте lint-правила ради прохождения проверок. Согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` (ограничено сроком действия).
+- Не отключайте lint-правила ради прохождения проверок. Inline `jactionlint ignore`-комментарии в workflow не используются; согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` (ограничено сроком действия).
 
 ## Коммиты
 

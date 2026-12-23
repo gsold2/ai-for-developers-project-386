@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import type {
   Booking,
   BookingList,
+  CreateBookingRequest,
+  CreateEventTypeRequest,
   DaySlots,
   ErrorResponse,
   EventType,
@@ -70,6 +72,28 @@ function sendError(reply: FastifyReply, status: number, code: ErrorCode, message
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isCreateEventTypeRequestFields(
+  body: Record<string, unknown>,
+): body is Record<string, unknown> & CreateEventTypeRequest {
+  const { id, title, description, durationMinutes } = body;
+  return (
+    typeof id === "string" &&
+    typeof title === "string" &&
+    typeof durationMinutes === "number" &&
+    (description === undefined || description === null || typeof description === "string")
+  );
+}
+
+function isCreateBookingRequestFields(
+  body: Record<string, unknown>,
+): body is Record<string, unknown> & CreateBookingRequest {
+  return (
+    typeof body.eventTypeId === "string" &&
+    typeof body.guestName === "string" &&
+    typeof body.start === "string"
+  );
 }
 
 function parseStoredDateTime(value: string): WallDateTime {
@@ -261,14 +285,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       return sendError(reply, 422, "VALIDATION_ERROR", "Тело запроса должно быть JSON-объектом");
     }
 
-    const { id, title, description, durationMinutes } = body;
-
-    if (
-      typeof id !== "string" ||
-      typeof title !== "string" ||
-      typeof durationMinutes !== "number" ||
-      (description !== undefined && description !== null && typeof description !== "string")
-    ) {
+    if (!isCreateEventTypeRequestFields(body)) {
       return sendError(
         reply,
         422,
@@ -276,6 +293,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
         "Отсутствуют обязательные поля или неверный тип поля",
       );
     }
+
+    const payload: CreateEventTypeRequest = body;
+    const { id, title, description, durationMinutes } = payload;
 
     if (!isValidEventTypeId(id)) {
       return sendError(
@@ -351,7 +371,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       return sendError(reply, 422, "VALIDATION_ERROR", "Тело запроса должно быть JSON-объектом");
     }
 
-    const { eventTypeId, guestName, start } = body;
+    const start = body.start;
 
     let parsedStart: WallDateTime | null = null;
     if (typeof start === "string") {
@@ -366,12 +386,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       }
     }
 
-    if (
-      typeof eventTypeId !== "string" ||
-      typeof guestName !== "string" ||
-      typeof start !== "string" ||
-      parsedStart === null
-    ) {
+    if (!isCreateBookingRequestFields(body) || parsedStart === null) {
       return sendError(
         reply,
         422,
@@ -380,7 +395,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
     }
 
-    const normalizedGuestName = normalizeGuestName(guestName);
+    const payload: CreateBookingRequest = body;
+    const normalizedGuestName = normalizeGuestName(payload.guestName);
     if (!normalizedGuestName) {
       return sendError(
         reply,
@@ -399,7 +415,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
     }
 
-    const eventType = state.eventTypesById.get(eventTypeId);
+    const eventType = state.eventTypesById.get(payload.eventTypeId);
     if (!eventType) {
       return sendError(reply, 404, "NOT_FOUND", "Тип события не найден");
     }

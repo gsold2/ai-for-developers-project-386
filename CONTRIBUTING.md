@@ -5,7 +5,7 @@
 - **Окружение:** mise, Node.js 26.15.0, pnpm 12.29.0, pnpm workspaces (`@call-calendar/*`, общие версии через catalog).
 - **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
 - **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
-- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → клиентский SDK на TypeScript 6.0.3.
+- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → клиентский SDK, типы и JSON-схемы контракта на TypeScript 6.0.3.
 - **Качество кода:** Oxlint 1.98 с `--type-aware` (бэкенд `oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, Playwright Test 1.66.1 (Chromium), hk и commitlint.
 - **CI:** GitHub Actions, проверка 6 workflow через jactionlint (кроме `hexlet-check.yml`).
 
@@ -109,20 +109,20 @@ mise run test          # Vitest
 mise run e2e:install   # установить Chromium для браузерных E2E
 mise run test:e2e      # браузерные E2E на Playwright Test
 mise run build         # сборка API и web
-mise run generate      # перегенерировать OpenAPI и SDK
+mise run generate      # перегенерировать OpenAPI, SDK, типы и схемы
 mise run fix           # безопасные автоисправления oxfmt и oxlint --fix
 mise run jactionlint   # проверить 6 workflow (кроме hexlet-check.yml)
 mise run commits:check # проверить сообщения новых коммитов
 ```
 
-`mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок. Единственное согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` с ограниченным сроком действия; новые исключения допустимы только по согласованию.
+`mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок. Inline `jactionlint ignore`-комментарии в workflow не используются; единственное согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` с ограниченным сроком действия, новые исключения допустимы только по согласованию.
 
 ### Generated-файлы
 
 Сгенерированные файлы:
 
 - `packages/contract/openapi.yaml`;
-- `packages/sdk/src` — клиентский SDK и типы контракта, в том числе серверные типы сущностей, запросов, ответов и ошибок, которые использует `apps/api`.
+- `packages/sdk/src` — клиентский SDK, типы контракта (включая серверные типы сущностей, запросов, ответов и ошибок, которые использует `apps/api`) и JSON-схемы контракта `schemas.gen.ts` (доступны через subpath `@call-calendar/sdk/schemas`).
 
 Они коммитятся, содержат заголовок `DO NOT EDIT`, исключены из `oxfmt`/`oxlint` и проверяются на актуальность в `mise run check`. Вручную их редактировать нельзя; в `apps/api` не дублируйте типы контракта, а импортируйте их как типы из `@call-calendar/sdk`. Меняйте исходники:
 
@@ -138,7 +138,7 @@ apps/api/           @call-calendar/api — Fastify API
 apps/web/           @call-calendar/web — Vite + React + Mantine
 e2e/                браузерные E2E Playwright
 packages/contract/  @call-calendar/contract — TypeSpec-контракт и openapi.yaml
-packages/sdk/       @call-calendar/sdk — сгенерированный TypeScript SDK
+packages/sdk/       @call-calendar/sdk — сгенерированные TypeScript SDK, типы и схемы
 scripts/            служебные скрипты генерации и проверки коммитов
 playwright.config.ts конфигурация браузерных E2E
 mise.toml           версии инструментов, задачи, daemons и hooks

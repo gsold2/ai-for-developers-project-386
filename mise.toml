@@ -27,7 +27,7 @@ description = "Install dependencies, generate artifacts, and install git hooks"
 run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install --mise"]
 
 [tasks.generate]
-description = "Generate contract and SDK artifacts"
+description = "Generate contract, SDK, types, and schemas"
 run = "node scripts/generate.mjs"
 
 [tasks.dev]
@@ -83,7 +83,7 @@ description = "Build applications"
 run = ["pnpm --filter @call-calendar/api run build", "pnpm --filter @call-calendar/web run build"]
 
 [tasks."generated:check"]
-description = "Verify contract and SDK generated files are up to date"
+description = "Verify contract, SDK, types, and schemas generated files are up to date"
 run = "node scripts/check-generated.mjs"
 
 [tasks.jactionlint]
