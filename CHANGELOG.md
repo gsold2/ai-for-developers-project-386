@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/gsold2/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Features
+
+* **sdk:** generate contract schemas ([0cf61df](https://github.com/gsold2/ai-for-developers-project-386/commit/0cf61df48ef55069780c756bd039fa2dc6adb650)), refs [#30](https://github.com/gsold2/ai-for-developers-project-386/issues/30) [#32](https://github.com/gsold2/ai-for-developers-project-386/issues/32)
+
+
+### Bug Fixes
+
+* address code review findings ([048db7d](https://github.com/gsold2/ai-for-developers-project-386/commit/048db7d31609dc71c72cf1052c04826f894bc81f))
+
 ## 0.1.0 (2026-12-21)
 
 
