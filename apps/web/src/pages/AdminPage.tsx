@@ -1,17 +1,18 @@
-import { createEventType, listEventTypes, type EventType } from "@call-calendar/sdk";
+import { createEventType, listEventTypes } from "@call-calendar/sdk";
 import { Alert, Button, Card, Stack, Text, TextInput, Textarea, Title } from "@mantine/core";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AdminShell } from "../components/AdminShell";
 import { extractApiError, isConflictError } from "../lib/api";
 import { formatDuration } from "../lib/format";
+import { useLoad } from "../lib/loading";
 
-type CatalogState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: EventType[] };
+const loadEventTypes = () => listEventTypes();
 
 export function AdminPage() {
-  const [catalog, setCatalog] = useState<CatalogState>({ status: "loading" });
+  const { state: catalog, setState: setCatalog } = useLoad(
+    loadEventTypes,
+    "Не удалось загрузить типы событий",
+  );
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -19,30 +20,6 @@ export function AdminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      const result = await listEventTypes();
-      if (!active) {
-        return;
-      }
-      if (result.error || !result.data) {
-        setCatalog({
-          status: "error",
-          message: extractApiError(result.error, "Не удалось загрузить типы событий"),
-        });
-        return;
-      }
-      setCatalog({ status: "ready", items: result.data.items });
-    }
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,8 +44,8 @@ export function AdminPage() {
         const created = result.data;
         setCatalog((current) =>
           current.status === "ready"
-            ? { status: "ready", items: [...current.items, created] }
-            : { status: "ready", items: [created] },
+            ? { status: "ready", data: { items: [...current.data.items, created] } }
+            : { status: "ready", data: { items: [created] } },
         );
         setId("");
         setTitle("");
@@ -151,13 +128,13 @@ export function AdminPage() {
           </Alert>
         ) : null}
 
-        {catalog.status === "ready" && catalog.items.length === 0 ? (
+        {catalog.status === "ready" && catalog.data.items.length === 0 ? (
           <Text c="dimmed">Типы событий пока не созданы.</Text>
         ) : null}
 
-        {catalog.status === "ready" && catalog.items.length > 0 ? (
+        {catalog.status === "ready" && catalog.data.items.length > 0 ? (
           <Stack gap="sm">
-            {catalog.items.map((eventType) => (
+            {catalog.data.items.map((eventType) => (
               <Card key={eventType.id} withBorder radius="md" padding="md">
                 <Stack gap="xs">
                   <Title order={3} size="h4">

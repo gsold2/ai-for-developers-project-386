@@ -1,41 +1,13 @@
-import { listOwnerBookings, type Booking } from "@call-calendar/sdk";
+import { listOwnerBookings } from "@call-calendar/sdk";
 import { Alert, Stack, Text, Title } from "@mantine/core";
-import { useEffect, useState } from "react";
 import { AdminShell } from "../components/AdminShell";
 import { MeetingsList } from "../components/MeetingsList";
-import { extractApiError } from "../lib/api";
+import { useLoad } from "../lib/loading";
 
-type BookingsState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: Booking[] };
+const loadOwnerBookings = () => listOwnerBookings();
 
 export function AdminBookingsPage() {
-  const [state, setState] = useState<BookingsState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      const result = await listOwnerBookings();
-      if (!active) {
-        return;
-      }
-      if (result.error || !result.data) {
-        setState({
-          status: "error",
-          message: extractApiError(result.error, "Не удалось загрузить встречи"),
-        });
-        return;
-      }
-      setState({ status: "ready", items: result.data.items });
-    }
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { state } = useLoad(loadOwnerBookings, "Не удалось загрузить встречи");
 
   return (
     <AdminShell>
@@ -49,13 +21,13 @@ export function AdminBookingsPage() {
         </Alert>
       ) : null}
 
-      {state.status === "ready" && state.items.length === 0 ? (
+      {state.status === "ready" && state.data.items.length === 0 ? (
         <Text c="dimmed">Предстоящих встреч нет.</Text>
       ) : null}
 
-      {state.status === "ready" && state.items.length > 0 ? (
+      {state.status === "ready" && state.data.items.length > 0 ? (
         <Stack gap="md">
-          <MeetingsList items={state.items} />
+          <MeetingsList items={state.data.items} />
         </Stack>
       ) : null}
     </AdminShell>

@@ -1,23 +1,9 @@
 import * as sdk from "@call-calendar/sdk";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/renderApp";
 import { booking, deferred, makeDays, resolveFailure, resolveSuccess } from "../test/mocks";
-
-vi.mock("@call-calendar/sdk", () => ({
-  createBooking: vi.fn(),
-  createEventType: vi.fn(),
-  getEventTypeSlots: vi.fn(),
-  healthCheck: vi.fn(),
-  listEventTypes: vi.fn(),
-  listGuestBookings: vi.fn(),
-  listOwnerBookings: vi.fn(),
-}));
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 describe("booking calendar page", () => {
   it("shows all 14 days, hides slots until a day is chosen, and shows slots for the chosen day", async () => {
@@ -160,6 +146,32 @@ describe("booking calendar page", () => {
     });
     expect(screen.getByRole("button", { name: "09:30–10:00" })).toBeInTheDocument();
     expect(screen.queryByLabelText(/^Имя/)).not.toBeInTheDocument();
+  });
+
+  it("shows the shared not-found message when reloading slots after a conflict returns 404", async () => {
+    vi.mocked(sdk.getEventTypeSlots)
+      .mockResolvedValueOnce(resolveSuccess({ days: makeDays() }) as never)
+      .mockResolvedValueOnce(
+        resolveFailure({ code: "NOT_FOUND", message: "Event type not found" }, 404) as never,
+      );
+    vi.mocked(sdk.createBooking).mockResolvedValue(
+      resolveFailure(
+        { code: "CONFLICT", message: "The selected time is already booked" },
+        409,
+      ) as never,
+    );
+    const user = userEvent.setup();
+
+    renderAt("/booking/intro-call");
+    await user.click(await screen.findByRole("button", { name: /2026-12-22/ }));
+    await user.click(screen.getByRole("button", { name: "09:00–09:30" }));
+    await user.type(screen.getByLabelText(/^Имя/), "Анна");
+    await user.click(screen.getByRole("button", { name: "Забронировать" }));
+
+    await waitFor(() => {
+      expect(sdk.getEventTypeSlots).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Тип события не найден");
   });
 
   it("shows a message without booking details when confirmation is opened directly", () => {

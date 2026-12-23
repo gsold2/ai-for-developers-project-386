@@ -1,4 +1,4 @@
-import { createBooking, getEventTypeSlots, type DaySlots, type Slot } from "@call-calendar/sdk";
+import { createBooking, getEventTypeSlots, type Slot } from "@call-calendar/sdk";
 import {
   Alert,
   Box,
@@ -12,20 +12,24 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
-import { extractApiError, isConflictError, isNotFoundError } from "../lib/api";
+import { extractApiError, isConflictError } from "../lib/api";
 import { formatTime } from "../lib/format";
-
-type ScheduleState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; days: DaySlots[] };
+import { useLoad } from "../lib/loading";
 
 export function BookingCalendarPage() {
   const { eventTypeId = "" } = useParams();
   const navigate = useNavigate();
-  const [schedule, setSchedule] = useState<ScheduleState>({ status: "loading" });
+  const loadSlots = useCallback(
+    () => getEventTypeSlots({ path: { id: eventTypeId } }),
+    [eventTypeId],
+  );
+  const { state: schedule, reload } = useLoad(
+    loadSlots,
+    "Не удалось загрузить расписание",
+    "Тип события не найден",
+  );
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [guestName, setGuestName] = useState("");
@@ -33,49 +37,18 @@ export function BookingCalendarPage() {
   const [conflictMessage, setConflictMessage] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      const result = await getEventTypeSlots({ path: { id: eventTypeId } });
-      if (!active) {
-        return;
-      }
-      if (result.error || !result.data) {
-        setSchedule({
-          status: "error",
-          message: isNotFoundError(result)
-            ? "Тип события не найден"
-            : extractApiError(result.error, "Не удалось загрузить расписание"),
-        });
-        return;
-      }
-      setSchedule({ status: "ready", days: result.data.days });
-    }
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [eventTypeId]);
-
   async function reloadSlots() {
-    const result = await getEventTypeSlots({ path: { id: eventTypeId } });
-    if (result.error || !result.data) {
-      setSchedule({
-        status: "error",
-        message: extractApiError(result.error, "Не удалось загрузить расписание"),
-      });
+    const data = await reload();
+    if (!data) {
       return;
     }
-    const nextDays = result.data.days;
-    setSchedule({ status: "ready", days: nextDays });
+    const nextDays = data.days;
     setSelectedDate((current) =>
       current !== null && nextDays.some((day) => day.date === current) ? current : null,
     );
   }
 
-  const days = schedule.status === "ready" ? schedule.days : [];
+  const days = schedule.status === "ready" ? schedule.data.days : [];
   const hasAnySlots = days.some((day) => day.slots.length > 0);
   const selectedDay = days.find((day) => day.date === selectedDate) ?? null;
 

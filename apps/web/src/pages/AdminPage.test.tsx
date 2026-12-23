@@ -1,23 +1,9 @@
 import * as sdk from "@call-calendar/sdk";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/renderApp";
 import { booking, deferred, eventType, resolveFailure, resolveSuccess } from "../test/mocks";
-
-vi.mock("@call-calendar/sdk", () => ({
-  createBooking: vi.fn(),
-  createEventType: vi.fn(),
-  getEventTypeSlots: vi.fn(),
-  healthCheck: vi.fn(),
-  listEventTypes: vi.fn(),
-  listGuestBookings: vi.fn(),
-  listOwnerBookings: vi.fn(),
-}));
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 describe("admin page", () => {
   it("shows the fixed owner header, created event types, and a link to upcoming bookings", async () => {
