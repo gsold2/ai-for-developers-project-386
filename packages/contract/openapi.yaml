@@ -250,6 +250,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/WallDateTime'
           description: Meeting start as wall-clock date and time in the owner's timezone (YYYY-MM-DDTHH:mm), without timezone conversion.
+      description: 'Request to create a booking. Unknown fields are ignored at all validation stages, including request structure validation. null is not allowed for any field: null for eventTypeId, guestName, or start is an invalid value and returns 422 VALIDATION_ERROR.'
     CreateEventTypeRequest:
       type: object
       required:
@@ -272,13 +273,14 @@ components:
           type: string
           nullable: true
           maxLength: 1000
-          description: Optional event description; null, missing, or blank values become an empty string.
+          description: Optional event description, trimmed by Unicode White_Space; null, missing, or empty after trim becomes an empty string.
         durationMinutes:
           type: integer
           format: int32
           minimum: 1
           maximum: 540
           description: 'Duration in minutes: positive integer, multiple of 15, not more than 540.'
+      description: Request to create an event type. Unknown fields are ignored at all validation stages, including request structure validation. null is allowed only for the optional description; null for id, title, or durationMinutes is an invalid value and returns 422 VALIDATION_ERROR.
     DaySlots:
       type: object
       required:
