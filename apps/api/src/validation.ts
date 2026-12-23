@@ -9,32 +9,33 @@ export function codePointLength(value: string): number {
   return Array.from(value).length;
 }
 
+function trimAndLimitCodePoints(
+  value: string,
+  minLength: number,
+  maxLength: number,
+): string | null {
+  const trimmed = trimWhiteSpace(value);
+  const length = codePointLength(trimmed);
+  return length >= minLength && length <= maxLength ? trimmed : null;
+}
+
 export function isValidEventTypeId(value: string): boolean {
   return value.length >= 1 && value.length <= 64 && EVENT_TYPE_ID_PATTERN.test(value);
 }
 
 export function normalizeGuestName(value: string): string | null {
-  const normalized = trimWhiteSpace(value.normalize("NFC"));
-  const length = codePointLength(normalized);
-  return length >= 1 && length <= 100 ? normalized : null;
+  return trimAndLimitCodePoints(value.normalize("NFC"), 1, 100);
 }
 
-export interface NormalizedTitle {
-  value: string;
-}
-
-export function normalizeTitle(value: string): NormalizedTitle | null {
-  const trimmed = trimWhiteSpace(value);
-  const length = codePointLength(trimmed);
-  return length >= 1 && length <= 100 ? { value: trimmed } : null;
+export function normalizeTitle(value: string): string | null {
+  return trimAndLimitCodePoints(value, 1, 100);
 }
 
 export function normalizeDescription(value: string | null | undefined): string | null {
   if (value === undefined || value === null) {
     return "";
   }
-  const trimmed = trimWhiteSpace(value);
-  return codePointLength(trimmed) <= 1000 ? trimmed : null;
+  return trimAndLimitCodePoints(value, 0, 1000);
 }
 
 export function isValidDurationMinutes(value: number): boolean {

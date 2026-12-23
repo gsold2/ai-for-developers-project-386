@@ -2,13 +2,9 @@ import { listGuestBookings, type Booking } from "@call-calendar/sdk";
 import { Alert, Button, Container, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useState, type FormEvent } from "react";
 import { MeetingsList } from "../components/MeetingsList";
-import { extractApiError } from "../lib/api";
+import { getLoadErrorMessage, type LoadState } from "../lib/loading";
 
-type BookingsState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: Booking[] };
+type BookingsState = { status: "idle" } | LoadState<{ items: Booking[] }>;
 
 export function MyBookingsPage() {
   const [guestName, setGuestName] = useState("");
@@ -25,11 +21,11 @@ export function MyBookingsPage() {
     if (result.error || !result.data) {
       setState({
         status: "error",
-        message: extractApiError(result.error, "Не удалось загрузить встречи"),
+        message: getLoadErrorMessage(result, "Не удалось загрузить встречи"),
       });
       return;
     }
-    setState({ status: "ready", items: result.data.items });
+    setState({ status: "ready", data: { items: result.data.items } });
   }
 
   return (
@@ -63,12 +59,12 @@ export function MyBookingsPage() {
           </Alert>
         ) : null}
 
-        {state.status === "ready" && state.items.length === 0 ? (
+        {state.status === "ready" && state.data.items.length === 0 ? (
           <Text c="dimmed">Предстоящих встреч не найдено.</Text>
         ) : null}
 
-        {state.status === "ready" && state.items.length > 0 ? (
-          <MeetingsList items={state.items} />
+        {state.status === "ready" && state.data.items.length > 0 ? (
+          <MeetingsList items={state.data.items} />
         ) : null}
       </Stack>
     </Container>
