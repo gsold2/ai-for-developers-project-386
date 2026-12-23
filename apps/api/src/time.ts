@@ -6,6 +6,11 @@ export interface WallDateTime {
   minute: number;
 }
 
+export interface WallInterval {
+  start: WallDateTime;
+  end: WallDateTime;
+}
+
 export interface CalendarDateParts {
   year: number;
   month: number;
