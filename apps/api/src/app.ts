@@ -346,7 +346,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
     const eventType: EventType = {
       id,
-      title: normalizedTitle.value,
+      title: normalizedTitle,
       description: normalizedDescription,
       durationMinutes,
     };
