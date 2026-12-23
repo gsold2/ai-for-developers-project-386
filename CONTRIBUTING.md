@@ -101,18 +101,19 @@ mise run check
 Отдельные задачи:
 
 ```bash
-mise run format        # применить форматирование oxfmt
-mise run format:check  # проверить форматирование
-mise run lint          # type-aware Oxlint
-mise run typecheck     # tsc --noEmit по пакетам и E2E
-mise run test          # Vitest
-mise run e2e:install   # установить Chromium для браузерных E2E
-mise run test:e2e      # браузерные E2E на Playwright Test
-mise run build         # сборка API и web
-mise run generate      # перегенерировать OpenAPI, SDK, типы и схемы
-mise run fix           # безопасные автоисправления oxfmt и oxlint --fix
-mise run jactionlint   # проверить 6 workflow (кроме hexlet-check.yml)
-mise run commits:check # проверить сообщения новых коммитов
+mise run format           # применить форматирование oxfmt
+mise run format:check     # проверить форматирование
+mise run lint             # type-aware Oxlint
+mise run typecheck        # tsc --noEmit по пакетам и E2E
+mise run test             # Vitest
+mise run e2e:install      # установить Chromium для браузерных E2E
+mise run test:e2e         # браузерные E2E на Playwright Test
+mise run build            # сборка API и web
+mise run generate         # перегенерировать OpenAPI, SDK, типы и схемы
+mise run generated:check  # проверить актуальность generated-файлов
+mise run fix              # безопасные автоисправления oxfmt и oxlint --fix
+mise run jactionlint      # проверить 6 workflow (кроме hexlet-check.yml)
+mise run commits:check    # проверить сообщения новых коммитов
 ```
 
 `mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок. Inline `jactionlint ignore`-комментарии в workflow не используются; единственное согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` с ограниченным сроком действия, новые исключения допустимы только по согласованию.
@@ -148,16 +149,58 @@ pnpm-workspace.yaml pnpm workspaces и catalog версий
 
 ## Коммиты
 
-Используйте **Conventional Commits**, например:
+Формат: `type(scope): summary` по **Conventional Commits**. Scope необязателен; без scope формат — `type: summary`.
+
+- `type` пишется строчными буквами (проверяется commitlint);
+- `scope` пишется строчными буквами по договорённости; список ниже — соглашение проекта;
+- `summary` — короткое описание в повелительном наклонении с маленькой буквы, без точки в конце;
+- заголовок коммита — не длиннее 100 символов; строки тела и сносок — не длиннее 100 символов;
+- один коммит — одно логическое изменение; изменения в API и web лучше разбивать на отдельные коммиты;
+- ломающие изменения помечаются `!`: `feat(api)!: change response format`;
+- новые коммиты (реализация, документация, тесты, инфраструктура и обслуживание) содержат в теле сообщения строку `Refs #N`, ссылающуюся на тикет; для нескольких тикетов используйте отдельные строки `Refs #N`;
+- правило `Refs #N` действует только для новых коммитов: существующие опубликованные и ещё не запушенные коммиты считаются legacy и не переписываются;
+- автоматические коммиты, сгенерированные release-please, — исключение: они могут использовать scope `main`, не подпадают под список допустимых ручных scope и не требуют строки `Refs #N`.
+
+Допустимые типы:
+
+- `feat` — новая функциональность;
+- `fix` — исправление ошибки;
+- `refactor` — рефакторинг без изменения поведения;
+- `perf` — улучшение производительности;
+- `test` — тесты;
+- `docs` — документация;
+- `build` — сборка, конфигурация сборки и зависимости;
+- `ci` — GitHub Actions и CI;
+- `chore` — служебные изменения;
+- `style` — только форматирование;
+- `revert` — откат изменений.
+
+Допустимые scope для ручных коммитов (соглашение проекта):
+
+- `api` — `apps/api`;
+- `web` — `apps/web`;
+- `contract` — `packages/contract`, включая TypeSpec и перегенерированные контракт/SDK;
+- `sdk` — конфигурация и код `packages/sdk`;
+- `docs` — `docs/` и `README.md`;
+- `tooling` — `mise.toml`, `scripts/`, конфиги линтера/форматтера и служебные инструменты;
+- `deps` — зависимости и `pnpm-lock.yaml`.
+
+Scope не указывается для глобальных изменений: `docs: ...`, `ci: ...`, `chore: ...`.
+
+Примеры:
 
 ```text
-feat(api): add booking confirmation
-fix(web): handle unavailable API
-chore: update dependencies
-docs: update contributing guide
+feat(api): add booking cancellation
+fix(api): reject empty guest name
+feat(web): add booking form
+refactor(api): extract booking validation
+test(api): add conflict scenario
+ci: add opencode github workflows
+chore(tooling): update jactionlint task
+build(deps): update vitest
 ```
 
-Формат сообщения проверяется commitlint в `commit-msg` хуке и в `mise run check`. Merge-коммиты при проверке диапазона пропускаются; при squash/rebase итоговое сообщение коммита также должно соответствовать Conventional Commits.
+Формат сообщения проверяется commitlint в `commit-msg` хуке и в `mise run check` (через `scripts/check-commits.mjs`). Merge-коммиты при проверке диапазона пропускаются; при squash/rebase итоговое сообщение коммита также должно соответствовать Conventional Commits.
 
 ## Git-хуки
 
