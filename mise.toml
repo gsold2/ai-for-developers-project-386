@@ -27,7 +27,7 @@ description = "Install dependencies, generate artifacts, and install git hooks"
 run = ["pnpm install --frozen-lockfile", "mise run generate", "hk install --mise"]
 
 [tasks.generate]
-description = "Generate contract and SDK artifacts"
+description = "Generate contract, SDK, types, and schemas"
 run = "node scripts/generate.mjs"
 
 [tasks.dev]
@@ -63,22 +63,31 @@ run = [
   "pnpm --filter @call-calendar/sdk run typecheck",
   "pnpm --filter @call-calendar/api run typecheck",
   "pnpm --filter @call-calendar/web run typecheck",
+  "pnpm exec tsc -p e2e/tsconfig.json --noEmit",
 ]
 
 [tasks.test]
 description = "Run tests"
 run = ["pnpm --filter @call-calendar/api run test", "pnpm --filter @call-calendar/web run test"]
 
+[tasks."e2e:install"]
+description = "Install Chromium for browser E2E"
+run = "pnpm exec playwright install chromium"
+
+[tasks."test:e2e"]
+description = "Run browser E2E tests"
+run = "pnpm exec playwright test"
+
 [tasks.build]
 description = "Build applications"
 run = ["pnpm --filter @call-calendar/api run build", "pnpm --filter @call-calendar/web run build"]
 
 [tasks."generated:check"]
-description = "Verify contract and SDK generated files are up to date"
+description = "Verify contract, SDK, types, and schemas generated files are up to date"
 run = "node scripts/check-generated.mjs"
 
 [tasks.jactionlint]
-description = "Lint the CI workflow"
+description = "Lint the 6 project workflows except hexlet-check.yml"
 run = "jactionlint .github/workflows/ci.yml .github/workflows/opencode.yml .github/workflows/opencode-triage.yml .github/workflows/opencode-review.yml .github/workflows/opencode-audit.yml .github/workflows/release-please.yml"
 
 [tasks."commits:check"]
@@ -94,6 +103,7 @@ run = [
   "mise run generated:check",
   "mise run test",
   "mise run build",
+  "mise run test:e2e",
   "mise run jactionlint",
   "mise run commits:check",
 ]

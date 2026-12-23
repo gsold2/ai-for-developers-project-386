@@ -1,4 +1,17 @@
 import { randomBytes } from "node:crypto";
+import type {
+  Booking,
+  BookingList,
+  CreateBookingRequest,
+  CreateEventTypeRequest,
+  DaySlots,
+  ErrorResponse,
+  EventType,
+  EventTypeList,
+  HealthResponse,
+  Slot,
+  SlotsResponse,
+} from "@call-calendar/sdk";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import {
   addDays,
@@ -32,44 +45,18 @@ const WORK_START_HOUR = 9;
 const WORK_END_HOUR = 18;
 const SLOT_MINUTES = 15;
 
-type ErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT" | "VALIDATION_ERROR";
-
-interface EventTypeRecord {
-  id: string;
-  title: string;
-  description: string;
-  durationMinutes: number;
-}
+type ErrorCode = ErrorResponse["code"];
 
 interface GuestRecord {
   name: string;
   bookingIds: string[];
 }
 
-interface BookingRecord {
-  bookingId: string;
-  eventTypeId: string;
-  eventTypeTitle: string;
-  guestName: string;
-  start: string;
-  end: string;
-}
-
-interface SlotRecord {
-  start: string;
-  end: string;
-}
-
-interface DaySlotsRecord {
-  date: string;
-  slots: SlotRecord[];
-}
-
 interface AppState {
-  eventTypes: EventTypeRecord[];
-  eventTypesById: Map<string, EventTypeRecord>;
+  eventTypes: EventType[];
+  eventTypesById: Map<string, EventType>;
   guests: Map<string, GuestRecord>;
-  bookings: BookingRecord[];
+  bookings: Booking[];
 }
 
 class InvalidJsonError extends Error {}
@@ -79,11 +66,34 @@ export interface BuildAppOptions {
 }
 
 function sendError(reply: FastifyReply, status: number, code: ErrorCode, message: string) {
-  return reply.status(status).send({ code, message });
+  const payload: ErrorResponse = { code, message };
+  return reply.status(status).send(payload);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isCreateEventTypeRequestFields(
+  body: Record<string, unknown>,
+): body is Record<string, unknown> & CreateEventTypeRequest {
+  const { id, title, description, durationMinutes } = body;
+  return (
+    typeof id === "string" &&
+    typeof title === "string" &&
+    typeof durationMinutes === "number" &&
+    (description === undefined || description === null || typeof description === "string")
+  );
+}
+
+function isCreateBookingRequestFields(
+  body: Record<string, unknown>,
+): body is Record<string, unknown> & CreateBookingRequest {
+  return (
+    typeof body.eventTypeId === "string" &&
+    typeof body.guestName === "string" &&
+    typeof body.start === "string"
+  );
 }
 
 function parseStoredDateTime(value: string): WallDateTime {
@@ -116,7 +126,7 @@ function computeWindow(now: WallDateTime) {
 }
 
 function addSegmentSlots(
-  slots: SlotRecord[],
+  slots: Slot[],
   segmentStart: WallDateTime,
   segmentEnd: WallDateTime,
   durationMinutes: number,
@@ -138,8 +148,8 @@ function addSegmentSlots(
 function buildDaySlots(
   date: ReturnType<typeof toCalendarDate>,
   durationMinutes: number,
-  bookings: BookingRecord[],
-): SlotRecord[] {
+  bookings: Booking[],
+): Slot[] {
   if (!isWorkingDay(date)) {
     return [];
   }
@@ -157,7 +167,7 @@ function buildDaySlots(
     )
     .sort((a, b) => compareWallDateTime(a.start, b.start));
 
-  const slots: SlotRecord[] = [];
+  const slots: Slot[] = [];
   let cursor = workStart;
 
   for (const interval of busy) {
@@ -184,11 +194,7 @@ function buildDaySlots(
   return slots;
 }
 
-function buildSchedule(
-  eventType: EventTypeRecord,
-  clock: Clock,
-  bookings: BookingRecord[],
-): DaySlotsRecord[] {
+function buildSchedule(eventType: EventType, clock: Clock, bookings: Booking[]): DaySlots[] {
   const { startDay } = computeWindow(clock.now());
   return Array.from({ length: WINDOW_DAYS }, (_, index) => {
     const date = fromEpochDay(epochDayOf(startDay) + index);
@@ -199,13 +205,13 @@ function buildSchedule(
   });
 }
 
-function isUpcoming(booking: BookingRecord, now: WallDateTime, windowEnd: WallDateTime): boolean {
+function isUpcoming(booking: Booking, now: WallDateTime, windowEnd: WallDateTime): boolean {
   const start = parseStoredDateTime(booking.start);
   const end = parseStoredDateTime(booking.end);
   return compareWallDateTime(end, now) > 0 && compareWallDateTime(start, windowEnd) < 0;
 }
 
-function sortBookings(bookings: BookingRecord[]): BookingRecord[] {
+function sortBookings(bookings: Booking[]): Booking[] {
   return [...bookings].sort((a, b) => {
     const startDifference = compareWallDateTime(
       parseStoredDateTime(a.start),
@@ -220,7 +226,7 @@ function sortBookings(bookings: BookingRecord[]): BookingRecord[] {
   });
 }
 
-function toBookingResponse(booking: BookingRecord): BookingRecord {
+function toBookingResponse(booking: Booking): Booking {
   return {
     bookingId: booking.bookingId,
     eventTypeId: booking.eventTypeId,
@@ -267,9 +273,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     });
   });
 
-  app.get("/health", async () => ({ status: "ok" as const }));
+  app.get("/health", async (): Promise<HealthResponse> => ({ status: "ok" }));
 
-  app.get("/api/event-types", async () => ({
+  app.get("/api/event-types", async (): Promise<EventTypeList> => ({
     items: state.eventTypes.map((eventType) => ({ ...eventType })),
   }));
 
@@ -279,14 +285,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       return sendError(reply, 422, "VALIDATION_ERROR", "Тело запроса должно быть JSON-объектом");
     }
 
-    const { id, title, description, durationMinutes } = body;
-
-    if (
-      typeof id !== "string" ||
-      typeof title !== "string" ||
-      typeof durationMinutes !== "number" ||
-      (description !== undefined && description !== null && typeof description !== "string")
-    ) {
+    if (!isCreateEventTypeRequestFields(body)) {
       return sendError(
         reply,
         422,
@@ -294,6 +293,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
         "Отсутствуют обязательные поля или неверный тип поля",
       );
     }
+
+    const payload: CreateEventTypeRequest = body;
+    const { id, title, description, durationMinutes } = payload;
 
     if (!isValidEventTypeId(id)) {
       return sendError(
@@ -342,7 +344,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
     }
 
-    const eventType: EventTypeRecord = {
+    const eventType: EventType = {
       id,
       title: normalizedTitle.value,
       description: normalizedDescription,
@@ -359,7 +361,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     if (!eventType) {
       return sendError(reply, 404, "NOT_FOUND", "Тип события не найден");
     }
-    return { days: buildSchedule(eventType, clock, state.bookings) };
+    const response: SlotsResponse = { days: buildSchedule(eventType, clock, state.bookings) };
+    return response;
   });
 
   app.post("/api/bookings", async (request, reply) => {
@@ -368,7 +371,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       return sendError(reply, 422, "VALIDATION_ERROR", "Тело запроса должно быть JSON-объектом");
     }
 
-    const { eventTypeId, guestName, start } = body;
+    const start = body.start;
 
     let parsedStart: WallDateTime | null = null;
     if (typeof start === "string") {
@@ -383,12 +386,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       }
     }
 
-    if (
-      typeof eventTypeId !== "string" ||
-      typeof guestName !== "string" ||
-      typeof start !== "string" ||
-      parsedStart === null
-    ) {
+    if (!isCreateBookingRequestFields(body) || parsedStart === null) {
       return sendError(
         reply,
         422,
@@ -397,7 +395,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
     }
 
-    const normalizedGuestName = normalizeGuestName(guestName);
+    const payload: CreateBookingRequest = body;
+    const normalizedGuestName = normalizeGuestName(payload.guestName);
     if (!normalizedGuestName) {
       return sendError(
         reply,
@@ -416,7 +415,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       );
     }
 
-    const eventType = state.eventTypesById.get(eventTypeId);
+    const eventType = state.eventTypesById.get(payload.eventTypeId);
     if (!eventType) {
       return sendError(reply, 404, "NOT_FOUND", "Тип события не найден");
     }
@@ -476,7 +475,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       state.guests.set(normalizedGuestName, guest);
     }
 
-    const booking: BookingRecord = {
+    const booking: Booking = {
       bookingId: createUuidV7(),
       eventTypeId: eventType.id,
       eventTypeTitle: eventType.title,
@@ -514,7 +513,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
           booking.guestName === normalizedGuestName && isUpcoming(booking, now, windowEnd),
       ),
     ).map(toBookingResponse);
-    return { items };
+    const response: BookingList = { items };
+    return response;
   });
 
   app.get("/api/owner/bookings", async () => {
@@ -523,7 +523,8 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     const items = sortBookings(
       state.bookings.filter((booking) => isUpcoming(booking, now, windowEnd)),
     ).map(toBookingResponse);
-    return { items };
+    const response: BookingList = { items };
+    return response;
   });
 
   return app;

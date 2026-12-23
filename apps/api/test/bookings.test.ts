@@ -124,6 +124,45 @@ describe("booking creation", () => {
     expect(list.data?.items).toHaveLength(2);
   });
 
+  it("rejects partial overlap of different durations and hides the occupied slot", async () => {
+    testApp = await startTestApp("2026-12-21T10:00");
+    await createType(testApp, "hour", 60);
+    await createType(testApp, "half", 30);
+
+    const existing = await createBooking({
+      baseUrl: testApp.baseUrl,
+      body: {
+        eventTypeId: "hour",
+        guestName: "Анна",
+        start: "2026-12-22T10:00",
+      },
+    });
+    expect(existing.response?.status).toBe(201);
+    expect(existing.data?.end).toBe("2026-12-22T11:00");
+
+    const slots = await getEventTypeSlots({
+      baseUrl: testApp.baseUrl,
+      path: { id: "half" },
+    });
+    const day = slots.data?.days.find((item) => item.date === "2026-12-22");
+    expect(day?.slots).toBeDefined();
+    expect(day?.slots.some((slot) => slot.start === "2026-12-22T10:30")).toBe(false);
+
+    const overlapping = await createBooking({
+      baseUrl: testApp.baseUrl,
+      body: {
+        eventTypeId: "half",
+        guestName: "Борис",
+        start: "2026-12-22T10:30",
+      },
+    });
+    expect(overlapping.response?.status).toBe(409);
+    expect(overlapping.error).toMatchObject({ code: "CONFLICT" });
+
+    const ownerList = await listOwnerBookings({ baseUrl: testApp.baseUrl });
+    expect(ownerList.data?.items).toHaveLength(1);
+  });
+
   it("builds slots inside remaining continuous free segments using the duration step", async () => {
     testApp = await startTestApp("2026-12-21T10:00");
     await createType(testApp, "hour", 60);

@@ -1,0 +1,8 @@
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/opencode.yml
+    expires: "2027-06-30"
+    reason: >-
+      issue_comment is required for /oc and /opencode commands in issues and
+      pull requests. Jobs are restricted to the repository owner, fork PR code
+      is not executed, and this exception is reviewed before it expires.

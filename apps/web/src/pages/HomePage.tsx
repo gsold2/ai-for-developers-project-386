@@ -68,17 +68,6 @@ export function HomePage() {
                 ))}
               </SimpleGrid>
             </Stack>
-
-            <Card withBorder radius="md" padding="lg">
-              <Stack align="flex-start" gap="sm">
-                <Title order={2} size="h3">
-                  Готовы записаться?
-                </Title>
-                <Button component={Link} to="/booking">
-                  Записаться
-                </Button>
-              </Stack>
-            </Card>
           </Stack>
         </Container>
       </Box>

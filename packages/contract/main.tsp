@@ -76,6 +76,7 @@ model EventType {
   durationMinutes: int32;
 }
 
+@doc("Request to create an event type. Unknown fields are ignored at all validation stages, including request structure validation. null is allowed only for the optional description; null for id, title, or durationMinutes is an invalid value and returns 422 VALIDATION_ERROR.")
 model CreateEventTypeRequest {
   @doc("Unique owner-defined slug: lowercase Latin letters, digits, and single hyphens.")
   @pattern("^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -88,7 +89,7 @@ model CreateEventTypeRequest {
   @maxLength(100)
   title: string;
 
-  @doc("Optional event description; null, missing, or blank values become an empty string.")
+  @doc("Optional event description, trimmed by Unicode White_Space; null, missing, or empty after trim becomes an empty string.")
   @maxLength(1000)
   description?: string | null;
 
@@ -119,6 +120,7 @@ model SlotsResponse {
   days: DaySlots[];
 }
 
+@doc("Request to create a booking. Unknown fields are ignored at all validation stages, including request structure validation. null is not allowed for any field: null for eventTypeId, guestName, or start is an invalid value and returns 422 VALIDATION_ERROR.")
 model CreateBookingRequest {
   @doc("Identifier of the selected event type.")
   eventTypeId: string;

@@ -28,11 +28,7 @@ describe("App routes", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/Сервис записи на встречи без регистрации/)).toBeInTheDocument();
 
-    const bookingLinks = screen.getAllByRole("link", { name: "Записаться" });
-    expect(bookingLinks.length).toBeGreaterThan(0);
-    for (const link of bookingLinks) {
-      expect(link).toHaveAttribute("href", "/booking");
-    }
+    expect(screen.getByRole("link", { name: "Записаться" })).toHaveAttribute("href", "/booking");
     expect(screen.getByRole("link", { name: "Мои встречи" })).toHaveAttribute(
       "href",
       "/my-bookings",

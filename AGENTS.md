@@ -6,18 +6,19 @@
 
 - Перед завершением изменения обязательно запустите `mise run check`.
 - Запуск локально: `mise run dev` (API `http://127.0.0.1:8080`, web `http://localhost:5173`); остановка daemons — `mise daemons stop`.
-- Тесты: `mise run test`; линтер: `mise run lint`; форматирование: `mise run format`.
-- Генерация контракта и SDK: `mise run generate`.
+- Тесты: `mise run test` (Vitest) и `mise run test:e2e` (Playwright); установка браузера — `mise run e2e:install`; линтер: `mise run lint`; форматирование: `mise run format`.
+- Генерация контракта, SDK, серверных типов и схем контракта: `mise run generate`.
 - Первичная установка: `mise install` и `mise run setup`.
 
 ## Устройство
 
-`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK. Задачи и версии инструментов описаны в `mise.toml`.
+`apps/api` — Fastify API, `apps/web` — Vite + React + Mantine, `e2e` — браузерные E2E Playwright (конфигурация — корневой `playwright.config.ts`), `packages/contract` — TypeSpec и OpenAPI, `packages/sdk` — сгенерированный SDK, типы контракта (их также использует `apps/api`) и схемы контракта. Задачи и версии инструментов описаны в `mise.toml`.
 
 ## Правила
 
 - Не редактируйте вручную `packages/contract/openapi.yaml` и `packages/sdk/src`: меняйте исходники контракта/SDK и запускайте `mise run generate`.
-- Не отключайте lint-правила ради прохождения проверок.
+- Не дублируйте вручную типы сущностей, запросов, ответов и ошибок контракта в `apps/api`: импортируйте их как типы из `@call-calendar/sdk`.
+- Не отключайте lint-правила ради прохождения проверок. Inline `jactionlint ignore`-комментарии в workflow не используются; согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` (ограничено сроком действия).
 
 ## Коммиты
 
@@ -29,6 +30,9 @@
 - Заголовок коммита — не длиннее 100 символов. Строки тела и сносок — не длиннее 100 символов.
 - Один коммит — одно логическое изменение; изменения в API и web лучше разбивать на отдельные коммиты.
 - Ломающие изменения помечаются `!`: `feat(api)!: change response format`.
+- Новые коммиты (реализация, документация, тесты, инфраструктура и обслуживание) содержат в теле сообщения строку `Refs #N`, ссылающуюся на тикет; для нескольких тикетов используйте отдельные строки `Refs #N`.
+- Правило `Refs #N` действует только для новых коммитов: существующие опубликованные и ещё не запушенные коммиты считаются legacy и не переписываются.
+- Автоматические коммиты, сгенерированные release-please, — исключение: они могут использовать scope `main`, не подпадают под список допустимых ручных scope и не требуют строки `Refs #N`.
 
 Допустимые типы:
 
@@ -44,7 +48,7 @@
 - `style` — только форматирование;
 - `revert` — откат изменений.
 
-Допустимые scope (соглашение проекта):
+Допустимые scope для ручных коммитов (соглашение проекта):
 
 - `api` — `apps/api`;
 - `web` — `apps/web`;

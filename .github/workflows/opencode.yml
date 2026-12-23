@@ -5,8 +5,9 @@ name: opencode
 # задание до шага с секретами.
 on:
   # Агенту нужен issue_comment. Вызывающих ограничивает проверка владельца
-  # репозитория в условии задания, код PR воркфлоу не запускает. Пересмотреть 2027-06-01.
-  issue_comment: # jactionlint ignore=dangerous-triggers
+  # репозитория в условии задания, код PR воркфлоу не запускает. Исключение
+  # для dangerous-triggers описано в .github/jactionlint.yaml. Пересмотреть 2027-06-30.
+  issue_comment:
     types: [created]
   pull_request_review_comment:
     types: [created]
@@ -45,9 +46,11 @@ jobs:
 
       - name: Install OpenCode
         timeout-minutes: 2
-        # CLI агента это инструмент раннера, а не зависимость приложения,
-        # поэтому он ставится глобально с закреплённой версией, как в уроках.
-        run: npm install --global @opencode/cli@2.5.1 # jactionlint ignore=adhoc-packages
+        # CLI агента — инструмент раннера, а не зависимость приложения,
+        # поэтому он ставится из отдельного закреплённого lock-файла.
+        run: |
+          npm ci --prefix .github/opencode
+          echo "$GITHUB_WORKSPACE/.github/opencode/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Configure git author
         run: |

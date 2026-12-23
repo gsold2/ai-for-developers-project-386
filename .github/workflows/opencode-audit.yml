@@ -32,9 +32,11 @@ jobs:
 
       - name: Install OpenCode
         timeout-minutes: 2
-        # CLI агента это инструмент раннера, а не зависимость приложения,
-        # поэтому он ставится глобально с закреплённой версией, как в уроках.
-        run: npm install --global @opencode/cli@2.5.1 # jactionlint ignore=adhoc-packages
+        # CLI агента — инструмент раннера, а не зависимость приложения,
+        # поэтому он ставится из отдельного закреплённого lock-файла.
+        run: |
+          npm ci --prefix .github/opencode
+          echo "$GITHUB_WORKSPACE/.github/opencode/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Run OpenCode
         timeout-minutes: 7

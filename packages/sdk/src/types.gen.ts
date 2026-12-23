@@ -41,6 +41,9 @@ export type ConflictError = {
     message: string;
 };
 
+/**
+ * Request to create a booking. Unknown fields are ignored at all validation stages, including request structure validation. null is not allowed for any field: null for eventTypeId, guestName, or start is an invalid value and returns 422 VALIDATION_ERROR.
+ */
 export type CreateBookingRequest = {
     /**
      * Identifier of the selected event type.
@@ -56,6 +59,9 @@ export type CreateBookingRequest = {
     start: WallDateTime;
 };
 
+/**
+ * Request to create an event type. Unknown fields are ignored at all validation stages, including request structure validation. null is allowed only for the optional description; null for id, title, or durationMinutes is an invalid value and returns 422 VALIDATION_ERROR.
+ */
 export type CreateEventTypeRequest = {
     /**
      * Unique owner-defined slug: lowercase Latin letters, digits, and single hyphens.
@@ -66,7 +72,7 @@ export type CreateEventTypeRequest = {
      */
     title: string;
     /**
-     * Optional event description; null, missing, or blank values become an empty string.
+     * Optional event description, trimmed by Unicode White_Space; null, missing, or empty after trim becomes an empty string.
      */
     description?: string | null;
     /**
