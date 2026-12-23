@@ -6,6 +6,11 @@ export interface WallDateTime {
   minute: number;
 }
 
+export interface WallInterval {
+  start: WallDateTime;
+  end: WallDateTime;
+}
+
 export interface CalendarDateParts {
   year: number;
   month: number;
@@ -70,7 +75,6 @@ function isValidCalendarDate(year: number, month: number, day: number): boolean 
 }
 
 const DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
-const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export function parseWallDateTime(value: string): WallDateTime | null {
   const match = DATE_TIME_PATTERN.exec(value);
@@ -93,24 +97,6 @@ export function parseWallDateTime(value: string): WallDateTime | null {
     return null;
   }
   return { year, month, day, hour, minute };
-}
-
-export function parseCalendarDate(value: string): CalendarDateParts | null {
-  const match = DATE_PATTERN.exec(value);
-  if (!match) {
-    return null;
-  }
-  const [, yearText, monthText, dayText] = match;
-  if (!yearText || !monthText || !dayText) {
-    return null;
-  }
-  const year = Number(yearText);
-  const month = Number(monthText);
-  const day = Number(dayText);
-  if (!isValidCalendarDate(year, month, day)) {
-    return null;
-  }
-  return { year, month, day };
 }
 
 function pad(value: number, length = 2): string {
