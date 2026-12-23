@@ -87,7 +87,7 @@ mise run check
 
 Для браузерных E2E один раз установите Chromium командой `mise run e2e:install` (на Linux при нехватке системных библиотек — `pnpm exec playwright install --with-deps chromium`). `mise run setup` браузер не устанавливает; при его отсутствии `mise run test:e2e` и `mise run check` завершаются ошибкой Playwright.
 
-Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` генерируются автоматически и вручную не редактируются.
+Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` (клиентский SDK и типы контракта для сервера и веба) генерируются автоматически и вручную не редактируются.
 
 Подробные команды, правила коммитов и устройство проекта описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
 

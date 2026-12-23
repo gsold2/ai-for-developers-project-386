@@ -122,9 +122,9 @@ mise run commits:check # проверить сообщения новых ком
 Сгенерированные файлы:
 
 - `packages/contract/openapi.yaml`;
-- `packages/sdk/src`.
+- `packages/sdk/src` — клиентский SDK и типы контракта, в том числе серверные типы сущностей, запросов, ответов и ошибок, которые использует `apps/api`.
 
-Они коммитятся, содержат заголовок `DO NOT EDIT`, исключены из `oxfmt`/`oxlint` и проверяются на актуальность в `mise run check`. Вручную их редактировать нельзя. Меняйте исходники:
+Они коммитятся, содержат заголовок `DO NOT EDIT`, исключены из `oxfmt`/`oxlint` и проверяются на актуальность в `mise run check`. Вручную их редактировать нельзя; в `apps/api` не дублируйте типы контракта, а импортируйте их как типы из `@call-calendar/sdk`. Меняйте исходники:
 
 - `packages/contract/main.tsp` и `packages/contract/tspconfig.yaml` — контракт TypeSpec и настройки OpenAPI;
 - `packages/sdk/openapi-ts.config.ts` — настройки генерации SDK.
