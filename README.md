@@ -48,9 +48,9 @@ cd ai-for-developers-project-386
 
 ## Запуск приложения
 
-- Приложение собирается в Docker-образ и запускается в контейнере.
-- Приложение принимает HTTP-запросы на порту `8080`.
-- Приложение запускается в одном экземпляре.
+Сейчас приложение запускается локально по инструкции из раздела «Использование»: оно принимает HTTP-запросы на порту `8080` и работает в одном экземпляре.
+
+**Планируемое будущее поведение (пока не реализовано):** приложение будет собираться в Docker-образ и запускаться в контейнере. Dockerfile в репозитории отсутствует.
 
 ## Использование
 
@@ -83,7 +83,7 @@ mise daemons stop
 mise run check
 ```
 
-Она запускает форматирование, type-aware линтер, проверку типов, проверку актуальности сгенерированных файлов, тесты Vitest, сборку, браузерные E2E, jactionlint и commitlint. Отдельные команды: `mise run test`, `mise run test:e2e`, `mise run lint`, `mise run fix`, `mise run generate`.
+Она проверяет форматирование без изменения файлов (`mise run format:check`), запускает type-aware линтер, проверку типов, проверку актуальности сгенерированных файлов, тесты Vitest, сборку, браузерные E2E, jactionlint по шести workflow и commitlint. Отдельные команды: `mise run test`, `mise run test:e2e`, `mise run lint`, `mise run fix`, `mise run generate`.
 
 Для браузерных E2E один раз установите Chromium командой `mise run e2e:install` (на Linux при нехватке системных библиотек — `pnpm exec playwright install --with-deps chromium`). `mise run setup` браузер не устанавливает; при его отсутствии `mise run test:e2e` и `mise run check` завершаются ошибкой Playwright.
 

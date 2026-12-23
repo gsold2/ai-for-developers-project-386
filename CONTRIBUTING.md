@@ -7,7 +7,7 @@
 - **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
 - **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → клиентский SDK на TypeScript 6.0.3.
 - **Качество кода:** Oxlint 1.98 с `--type-aware` (бэкенд `oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, Playwright Test 1.66.1 (Chromium), hk и commitlint.
-- **CI:** GitHub Actions, проверка workflow через jactionlint.
+- **CI:** GitHub Actions, проверка 6 workflow через jactionlint (кроме `hexlet-check.yml`).
 
 ### TypeScript
 
@@ -93,7 +93,7 @@ mise run check
 5. тесты Vitest;
 6. сборку API и web;
 7. браузерные E2E на Playwright Test;
-8. `jactionlint` по `.github/workflows/ci.yml`;
+8. `jactionlint` по шести workflow: `ci.yml`, `opencode.yml`, `opencode-triage.yml`, `opencode-review.yml`, `opencode-audit.yml` и `release-please.yml` (файл `hexlet-check.yml` не проверяется, так как его нельзя редактировать);
 9. commitlint по диапазону новых коммитов через `scripts/check-commits.mjs`.
 
 Браузерные E2E поднимают свежие API и web на портах `18080` и `15173` через Playwright `webServer` и не конфликтуют с `mise run dev`. Контракт сценария, оркестрация, настройки стабильности и требования к CI описаны в `docs/spec.md`. В CI Chromium ставится шагом `pnpm exec playwright install --with-deps chromium`, а при падении загружаются артефакты `playwright-report/` и `test-results/`.
@@ -111,11 +111,11 @@ mise run test:e2e      # браузерные E2E на Playwright Test
 mise run build         # сборка API и web
 mise run generate      # перегенерировать OpenAPI и SDK
 mise run fix           # безопасные автоисправления oxfmt и oxlint --fix
-mise run jactionlint   # проверить .github/workflows/ci.yml
+mise run jactionlint   # проверить 6 workflow (кроме hexlet-check.yml)
 mise run commits:check # проверить сообщения новых коммитов
 ```
 
-`mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок.
+`mise run fix` применяет только безопасные автоисправления `oxfmt` и автоисправляемые правила `oxlint --fix`; неавтоисправляемые замечания нужно исправить вручную. Не отключайте lint-правила ради прохождения проверок. Единственное согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` с ограниченным сроком действия; новые исключения допустимы только по согласованию.
 
 ### Generated-файлы
 
