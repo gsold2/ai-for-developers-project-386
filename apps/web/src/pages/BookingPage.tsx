@@ -1,4 +1,4 @@
-import { listEventTypes, type EventType } from "@call-calendar/sdk";
+import { listEventTypes } from "@call-calendar/sdk";
 import {
   Alert,
   Anchor,
@@ -10,42 +10,14 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { extractApiError } from "../lib/api";
 import { formatDuration } from "../lib/format";
+import { useLoad } from "../lib/loading";
 
-type CatalogState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: EventType[] };
+const loadEventTypes = () => listEventTypes();
 
 export function BookingPage() {
-  const [state, setState] = useState<CatalogState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      const result = await listEventTypes();
-      if (!active) {
-        return;
-      }
-      if (result.error || !result.data) {
-        setState({
-          status: "error",
-          message: extractApiError(result.error, "Не удалось загрузить типы событий"),
-        });
-        return;
-      }
-      setState({ status: "ready", items: result.data.items });
-    }
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { state } = useLoad(loadEventTypes, "Не удалось загрузить типы событий");
 
   return (
     <Container component="main" size="md" py="xl">
@@ -60,13 +32,13 @@ export function BookingPage() {
           </Alert>
         ) : null}
 
-        {state.status === "ready" && state.items.length === 0 ? (
+        {state.status === "ready" && state.data.items.length === 0 ? (
           <Text c="dimmed">Типы событий пока не созданы.</Text>
         ) : null}
 
-        {state.status === "ready" && state.items.length > 0 ? (
+        {state.status === "ready" && state.data.items.length > 0 ? (
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-            {state.items.map((eventType) => (
+            {state.data.items.map((eventType) => (
               <Card key={eventType.id} withBorder radius="md" padding="lg">
                 <Stack gap="sm">
                   <Title order={2} size="h3">

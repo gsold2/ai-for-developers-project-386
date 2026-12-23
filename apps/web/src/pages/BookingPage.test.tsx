@@ -1,22 +1,8 @@
 import * as sdk from "@call-calendar/sdk";
 import { screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderAt } from "../test/renderApp";
 import { deferred, eventType, resolveFailure, resolveSuccess } from "../test/mocks";
-
-vi.mock("@call-calendar/sdk", () => ({
-  createBooking: vi.fn(),
-  createEventType: vi.fn(),
-  getEventTypeSlots: vi.fn(),
-  healthCheck: vi.fn(),
-  listEventTypes: vi.fn(),
-  listGuestBookings: vi.fn(),
-  listOwnerBookings: vi.fn(),
-}));
-
-beforeEach(() => {
-  vi.clearAllMocks();
-});
 
 describe("guest catalog page", () => {
   it("shows a loading state and then renders event types with title, description, and duration", async () => {
