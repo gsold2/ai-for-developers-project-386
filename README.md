@@ -28,7 +28,7 @@
 - **Окружение:** mise, Node.js 26.15.0, pnpm 12.29.0, pnpm workspaces (`@call-calendar/*`, общие версии через `catalog`).
 - **Бэкенд:** Fastify 5.12, TypeScript 7.0.2, порт `8080`.
 - **Фронтенд:** Vite 8.4, React 19.3, TypeScript 7.0.2, Mantine 9.9, dev-сервер `localhost:5173`.
-- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → TypeScript SDK (генератор работает на TypeScript 6.0.3).
+- **Контракт и SDK:** TypeSpec 1.19 → OpenAPI 3.0 → @hey-api/openapi-ts 0.99 → TypeScript SDK, типы и JSON-схемы контракта (генератор работает на TypeScript 6.0.3).
 - **Качество кода:** Oxlint 1.98 с `--type-aware` (`oxlint-tsgolint` 7.0.2009), oxfmt 0.83, Vitest 5.1, Playwright Test 1.66.1 (Chromium), hk и commitlint.
 - **CI:** GitHub Actions и jactionlint.
 
@@ -87,7 +87,7 @@ mise run check
 
 Для браузерных E2E один раз установите Chromium командой `mise run e2e:install` (на Linux при нехватке системных библиотек — `pnpm exec playwright install --with-deps chromium`). `mise run setup` браузер не устанавливает; при его отсутствии `mise run test:e2e` и `mise run check` завершаются ошибкой Playwright.
 
-Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` (клиентский SDK и типы контракта для сервера и веба) генерируются автоматически и вручную не редактируются.
+Контракт TypeSpec находится в `packages/contract/main.tsp`. После его изменения выполните `mise run generate`; файлы `packages/contract/openapi.yaml` и `packages/sdk/src` (клиентский SDK, типы контракта для сервера и веба и JSON-схемы `schemas.gen.ts`, доступные через `@call-calendar/sdk/schemas`) генерируются автоматически и вручную не редактируются.
 
 Подробные команды, правила коммитов и устройство проекта описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -183,7 +183,7 @@ mise run check
 - Запрос бронирования — `{ eventTypeId, guestName, start }`; ответ создания и элемент списка — `{ bookingId, eventTypeId, eventTypeTitle, guestName, start, end }`.
 - Списки возвращаются как `{ items: [...] }`.
 - Расписание возвращается как `{ days: [{ date, slots: [{ start, end }] }] }`, включая дни без слотов; `date` имеет формат `YYYY-MM-DD`, `start` и `end` — `YYYY-MM-DDTHH:mm`.
-- Контракт TypeSpec описывает все операции, схемы и ошибки; OpenAPI и TypeScript SDK генерируются из него. Веб-интерфейс обращается к API только через сгенерированный SDK.
+- Контракт TypeSpec описывает все операции, схемы и ошибки; OpenAPI, TypeScript SDK, типы и JSON-схемы генерируются из него. Веб-интерфейс обращается к API только через сгенерированный SDK.
 
 ## Поведение API
 
