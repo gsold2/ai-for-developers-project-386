@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { sendError } from "./http.ts";
 
 const CONTENT_TYPES: Record<string, string> = {
   ".avif": "image/avif",
@@ -65,11 +66,7 @@ async function readRegularFile(filePath: string): Promise<Buffer | null> {
 }
 
 function sendRouteNotFound(request: FastifyRequest, reply: FastifyReply) {
-  return reply.status(404).send({
-    message: `Route ${request.method}:${request.url} not found`,
-    error: "Not Found",
-    statusCode: 404,
-  });
+  return sendError(reply, 404, "NOT_FOUND", `Route ${request.method}:${request.url} not found`);
 }
 
 export function registerWebStatic(app: FastifyInstance, webDistDir: string): void {

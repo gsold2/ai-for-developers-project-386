@@ -1,8 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { buildApp } from "./app.ts";
 
-const webDistDir = fileURLToPath(new URL("../../web/dist", import.meta.url));
-const app = buildApp({ webDistDir });
+const isProduction = process.env.NODE_ENV === "production";
+const webDistDir = isProduction
+  ? fileURLToPath(new URL("../../web/dist", import.meta.url))
+  : undefined;
+const app = buildApp(webDistDir === undefined ? {} : { webDistDir });
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number(process.env.PORT ?? 8080);
 

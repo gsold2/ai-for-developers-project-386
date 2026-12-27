@@ -1,17 +1,10 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildApp } from "../src/app.ts";
+import { startTestApp, type TestApp } from "./helpers.ts";
 
 const INDEX_HTML = '<!doctype html><html><body><div id="root"></div></body></html>';
-
-interface ProductionApp {
-  app: FastifyInstance;
-  baseUrl: string;
-  close(): Promise<void>;
-}
 
 interface WebFixture {
   baseDir: string;
@@ -29,30 +22,13 @@ async function createWebFixture(): Promise<WebFixture> {
   return { baseDir, webDistDir };
 }
 
-async function startProductionApp(webDistDir: string): Promise<ProductionApp> {
-  const app = buildApp({ webDistDir });
-  await app.listen({ host: "127.0.0.1", port: 0 });
-  const address = app.server.address();
-  if (address === null || typeof address === "string") {
-    await app.close();
-    throw new Error("Expected the API to listen on a TCP port");
-  }
-  return {
-    app,
-    baseUrl: `http://127.0.0.1:${address.port}`,
-    close: async () => {
-      await app.close();
-    },
-  };
-}
-
 describe("production web serving", () => {
   let fixture: WebFixture;
-  let production: ProductionApp;
+  let production: TestApp;
 
   beforeAll(async () => {
     fixture = await createWebFixture();
-    production = await startProductionApp(fixture.webDistDir);
+    production = await startTestApp("2026-12-21T10:00", { webDistDir: fixture.webDistDir });
   });
 
   afterAll(async () => {
@@ -109,7 +85,12 @@ describe("production web serving", () => {
       const response = await fetch(`${production.baseUrl}${path}`, { method });
       expect(response.status).toBe(404);
       expect(response.headers.get("content-type")).toMatch(/^application\/json/);
-      expect(await response.text()).not.toContain("<html");
+      const body = await response.text();
+      expect(body).not.toContain("<html");
+      expect(JSON.parse(body)).toEqual({
+        code: "NOT_FOUND",
+        message: expect.any(String),
+      });
     }
   });
 
