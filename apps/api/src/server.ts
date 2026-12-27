@@ -1,6 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { buildApp } from "./app.ts";
 
-const app = buildApp();
+const webDistDir = fileURLToPath(new URL("../../web/dist", import.meta.url));
+const app = buildApp({ webDistDir });
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number(process.env.PORT ?? 8080);
 

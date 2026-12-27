@@ -3,11 +3,13 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { EMPTY_BODY, InvalidJsonError, sendError } from "./http.ts";
 import { registerBookingRoutes } from "./routes/bookings.ts";
 import { registerEventTypeRoutes } from "./routes/event-types.ts";
+import { registerWebStatic } from "./static.ts";
 import { createAppState } from "./state.ts";
 import { createMoscowClock, type Clock } from "./time.ts";
 
 export interface BuildAppOptions {
   clock?: Clock;
+  webDistDir?: string;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -45,6 +47,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   registerEventTypeRoutes(app, state, clock);
   registerBookingRoutes(app, state, clock);
+
+  if (options.webDistDir !== undefined) {
+    registerWebStatic(app, options.webDistDir);
+  }
 
   return app;
 }
