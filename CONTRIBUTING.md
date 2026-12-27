@@ -132,6 +132,20 @@ mise run commits:check    # проверить сообщения новых к�
 
 После изменения исходников выполните `mise run generate` и закоммитьте обновлённые generated-файлы.
 
+## OpenCode workflows
+
+Workflow-файлы `.github/workflows/opencode*.yml` получают провайдера и модель OpenCode из repository variable `OPENCODE_MODEL` в формате `<provider>/<model>`. Значение по умолчанию в workflow не задаётся: если переменная не настроена, job завершается ошибкой до запуска OpenCode.
+
+Смена провайдера или модели не требует изменения файлов репозитория — достаточно обновить `OPENCODE_MODEL`, совместимую с секретом `OPENCODE_API_KEY`:
+
+```bash
+gh variable set OPENCODE_MODEL \
+  --repo gsold2/ai-for-developers-project-386 \
+  --body 'opencode-go/deepseek-v4.1-flash'
+```
+
+Новое значение применяется к следующим запускам workflow.
+
 ## Устройство проекта
 
 ```text

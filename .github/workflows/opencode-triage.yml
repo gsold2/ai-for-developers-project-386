@@ -42,11 +42,16 @@ jobs:
         timeout-minutes: 7
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
         run: |
-          opencode run --standalone --auto --archived --model opencode-go/deepseek-v4.1-flash "
+          if [ -z "${OPENCODE_MODEL:-}" ]; then
+            echo "::error::OPENCODE_MODEL repository variable is not set"
+            exit 1
+          fi
+          opencode run --standalone --auto --archived --model "$OPENCODE_MODEL" "
             Triage issue #$ISSUE_NUMBER in $GITHUB_REPOSITORY.
             Read AGENTS.md, then read the issue with gh issue view $ISSUE_NUMBER --comments.
             Check what the application already does. Recommend a category and the next step,

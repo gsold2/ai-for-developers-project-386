@@ -42,11 +42,16 @@ jobs:
         timeout-minutes: 7
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
         run: |
-          opencode run --standalone --auto --archived --model opencode-go/deepseek-v4.1-flash "
+          if [ -z "${OPENCODE_MODEL:-}" ]; then
+            echo "::error::OPENCODE_MODEL repository variable is not set"
+            exit 1
+          fi
+          opencode run --standalone --auto --archived --model "$OPENCODE_MODEL" "
             Review the codebase for TODO, FIXME, and HACK comments.
             Ignore generated files: packages/sdk/src/**, packages/contract/openapi.yaml,
             pnpm-lock.yaml, and files with a "DO NOT EDIT" header. Review only

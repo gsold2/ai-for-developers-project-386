@@ -60,6 +60,7 @@ jobs:
       - name: Run OpenCode
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
           # Комментарии идут через GITHUB_TOKEN: события от него не запускают
           # воркфлоу, и ответ агента с /oc не вызывает агента снова.
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -69,7 +70,11 @@ jobs:
           # На раннере некому ответить на вопрос агента.
           OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
         run: |
-          timeout -k 10s 420s opencode run --standalone --auto --archived --model opencode-go/deepseek-v4.1-flash "
+          if [ -z "${OPENCODE_MODEL:-}" ]; then
+            echo "::error::OPENCODE_MODEL repository variable is not set"
+            exit 1
+          fi
+          timeout -k 10s 420s opencode run --standalone --auto --archived --model "$OPENCODE_MODEL" "
             You are the coding agent of the repository $GITHUB_REPOSITORY, started by GitHub Actions.
             A trusted human commented on issue or pull request #$NUMBER. The comment is your task.
             Read AGENTS.md first. Read the discussion with gh issue view $NUMBER --comments.
