@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/gsold2/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **api:** serve built SPA from Fastify in production ([a49b9dd](https://github.com/gsold2/ai-for-developers-project-386/commit/a49b9dd064b1b1614330c1acb2fa3d9b0605112b)), refs [#39](https://github.com/gsold2/ai-for-developers-project-386/issues/39)
+
+
+### Bug Fixes
+
+* **api:** align static 404s and production gating ([ef0c4f9](https://github.com/gsold2/ai-for-developers-project-386/commit/ef0c4f95842c4a67fc0cb1ae8c4de552f1dfc0a3)), refs [#39](https://github.com/gsold2/ai-for-developers-project-386/issues/39) [#40](https://github.com/gsold2/ai-for-developers-project-386/issues/40)
+* configure Render MCP OAuth client ([fb43be3](https://github.com/gsold2/ai-for-developers-project-386/commit/fb43be3702ad61d044a5ce6e87dace8e19479c7c)), refs [#42](https://github.com/gsold2/ai-for-developers-project-386/issues/42)
+
 ## [0.2.0](https://github.com/gsold2/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
