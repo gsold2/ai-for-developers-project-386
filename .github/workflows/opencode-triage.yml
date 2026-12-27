@@ -46,7 +46,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
         run: |
-          opencode run --standalone --auto --archived --model opencode/deepseek-v4.1-flash "
+          opencode run --standalone --auto --archived --model opencode-go/deepseek-v4.1-flash "
             Triage issue #$ISSUE_NUMBER in $GITHUB_REPOSITORY.
             Read AGENTS.md, then read the issue with gh issue view $ISSUE_NUMBER --comments.
             Check what the application already does. Recommend a category and the next step,
