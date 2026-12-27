@@ -11,7 +11,10 @@
     "servers": {
       "render": {
         "type": "remote",
-        "url": "https://mcp.render.com/mcp"
+        "url": "https://mcp.render.com/mcp",
+        "oauth": {
+          "client_id": "claude"
+        }
       }
     }
   }
