@@ -22,7 +22,14 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-export async function startTestApp(initialNow: string): Promise<TestApp> {
+export interface StartTestAppOptions {
+  webDistDir?: string;
+}
+
+export async function startTestApp(
+  initialNow: string,
+  options: StartTestAppOptions = {},
+): Promise<TestApp> {
   let current = wall(initialNow);
   const clock: TestClock = {
     now: () => current,
@@ -30,7 +37,7 @@ export async function startTestApp(initialNow: string): Promise<TestApp> {
       current = wall(value);
     },
   };
-  const app = buildApp({ clock });
+  const app = buildApp({ clock, webDistDir: options.webDistDir });
   await app.listen({ host: "127.0.0.1", port: 0 });
   const address = app.server.address();
   if (address === null || typeof address === "string") {
