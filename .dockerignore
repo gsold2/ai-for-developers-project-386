@@ -1,0 +1,49 @@
+# Version control
+.git
+.gitignore
+
+# Dependencies and build/test artifacts
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/coverage
+test-results
+playwright-report
+blob-report
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Secrets and local environment overrides
+.env
+.env.*
+*.key
+*.local
+*.log
+*.pem
+.npmrc
+.pnpm-store
+mise.local.toml
+.mise*
+.idea
+.vscode
+.DS_Store
+
+# Files not needed to build the image
+.agents
+.github
+docs
+e2e
+playwright.config.ts
+README.md
+AGENTS.md
+CHANGELOG.md
+CONTRIBUTING.md
+GLOSSARY.md
+hk.pkl
+mise.toml
+opencode.json
+release-please-config.json
+.release-please-manifest.json
+skills-lock.json
