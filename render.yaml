@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: call-calendar-gsold2
+    runtime: docker
+    branch: main
+    rootDir: .
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: commit
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
