@@ -46,7 +46,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           OPENCODE_CONFIG_CONTENT: '{"permissions":[{"action":"question","resource":"*","effect":"deny"}]}'
         run: |
-          opencode run --standalone --auto --archived --model opencode/deepseek-v4.1-flash "
+          opencode run --standalone --auto --archived --model opencode-go/deepseek-v4.1-flash "
             Review the codebase for TODO, FIXME, and HACK comments.
             Ignore generated files: packages/sdk/src/**, packages/contract/openapi.yaml,
             pnpm-lock.yaml, and files with a "DO NOT EDIT" header. Review only
