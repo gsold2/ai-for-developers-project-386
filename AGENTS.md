@@ -8,6 +8,7 @@
 - Не редактируйте вручную `packages/contract/openapi.yaml` и `packages/sdk/src`: меняйте исходники контракта/SDK и запускайте `mise run generate`.
 - Не дублируйте вручную типы сущностей, запросов, ответов и ошибок контракта в `apps/api`: импортируйте их как типы из `@call-calendar/sdk`.
 - Не отключайте lint-правила ради прохождения проверок. Inline `jactionlint ignore`-комментарии в workflow не используются; согласованное исключение — `dangerous-triggers` для `.github/workflows/opencode.yml` в `.github/jactionlint.yaml` (ограничено сроком действия), новые исключения допустимы только по согласованию.
+- Worktree создавайте вне `node_modules` в разрешённой директории `/tmp/opencode/worktrees/<ticket>` и запускайте проверки прямо в worktree без копирования.
 
 Правила коммитов — в [CONTRIBUTING.md](CONTRIBUTING.md#коммиты).
 

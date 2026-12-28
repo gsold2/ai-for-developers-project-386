@@ -5,6 +5,11 @@
       "action": "external_directory",
       "resource": "*",
       "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "/tmp/opencode/worktrees/*",
+      "effect": "allow"
     }
   ],
   "mcp": {
