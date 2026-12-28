@@ -7,6 +7,7 @@ pnpm = "12.29.0"
 hk = "2.16.0"
 pitchfork = "2.38.0"
 jactionlint = "2.7.1"
+shellcheck = "0.12.0"
 oxlint = "1.98.0"
 oxfmt = "0.83.0"
 gh = "2.108.0"
@@ -88,7 +89,13 @@ run = "node scripts/check-generated.mjs"
 
 [tasks.jactionlint]
 description = "Lint the 6 project workflows except hexlet-check.yml"
-run = "jactionlint .github/workflows/ci.yml .github/workflows/opencode.yml .github/workflows/opencode-triage.yml .github/workflows/opencode-review.yml .github/workflows/opencode-audit.yml .github/workflows/release-please.yml"
+run = """
+if ! command -v shellcheck >/dev/null 2>&1; then
+  echo "shellcheck is required for jactionlint; run mise install" >&2
+  exit 1
+fi
+jactionlint .github/workflows/ci.yml .github/workflows/opencode.yml .github/workflows/opencode-triage.yml .github/workflows/opencode-review.yml .github/workflows/opencode-audit.yml .github/workflows/release-please.yml
+"""
 
 [tasks."commits:check"]
 description = "Validate commit messages with commitlint"
