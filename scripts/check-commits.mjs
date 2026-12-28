@@ -194,6 +194,15 @@ function firstLine(message) {
   return message.trim().split(/\r?\n/, 1)[0];
 }
 
+function isReleasePleaseCommit(subject) {
+  return /^chore\(main\): release(?:-please)?\b/.test(subject);
+}
+
+function hasRefsLine(message) {
+  const [, ...bodyLines] = message.split(/\r?\n/);
+  return bodyLines.some((line) => /^Refs #\d+$/.test(line.trim()));
+}
+
 const commits = selectCommits();
 const mergeCommits = commits.filter((commit) => commit.parents.length > 1);
 const checkableCommits = commits.filter((commit) => commit.parents.length <= 1);
@@ -208,10 +217,21 @@ if (checkableCommits.length === 0) {
 }
 
 let failures = 0;
+let checkedCount = 0;
 
 for (const commit of checkableCommits) {
   const messageResult = runGit(["show", "-s", "--format=%B", commit.sha]);
   const message = messageResult.stdout;
+  const subject = firstLine(message);
+  const shortSha = commit.sha.slice(0, 7);
+
+  if (isReleasePleaseCommit(subject)) {
+    console.log(`Skipping release-please commit ${shortSha}: ${subject}`);
+    continue;
+  }
+
+  checkedCount += 1;
+  let commitFailed = false;
   const result = spawnSync(commitlintBin, ["--config", commitlintConfig], {
     cwd: root,
     input: message,
@@ -224,19 +244,28 @@ for (const commit of checkableCommits) {
   }
 
   if (result.status !== 0) {
-    failures += 1;
+    commitFailed = true;
     const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
-    console.error(`Commit ${commit.sha.slice(0, 7)} failed commitlint: ${firstLine(message)}`);
+    console.error(`Commit ${shortSha} failed commitlint: ${subject}`);
     if (output) {
       console.error(output);
     }
+  }
+
+  if (!hasRefsLine(message)) {
+    commitFailed = true;
+    console.error(`Commit ${shortSha} is missing a "Refs #N" line in the message body: ${subject}`);
+  }
+
+  if (commitFailed) {
+    failures += 1;
   } else {
-    console.log(`Commit ${commit.sha.slice(0, 7)} passed commitlint: ${firstLine(message)}`);
+    console.log(`Commit ${shortSha} passed commitlint and Refs check: ${subject}`);
   }
 }
 
 if (failures > 0) {
-  fail(`Commitlint failed for ${failures} commit(s).`);
+  fail(`Commit checks failed for ${failures} commit(s).`);
 }
 
-console.log(`Commitlint passed for ${checkableCommits.length} commit(s).`);
+console.log(`Commit checks passed for ${checkedCount} commit(s).`);
