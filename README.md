@@ -86,6 +86,16 @@ docker run --rm -e PORT=3000 -p 3000:3000 call-calendar
 
 В `opencode.json` настроен remote MCP-сервер `render` с адресом `https://mcp.render.com/mcp` и OAuth-входом по умолчанию; `RENDER_API_KEY`, заголовки авторизации и другие секреты в репозиторий не добавляются. Владелец аккаунта Render проходит OAuth-вход через `/mcps` в OpenCode или командой `opencode mcp auth render`; учётные данные хранятся вне репозитория.
 
+Поле `oauth.client_id` со значением `claude` задано намеренно: OAuth-сервер Render не поддерживает dynamic client registration (DCR) и не рекламирует CIMD в метаданных, поэтому OpenCode не может зарегистрировать клиента сам. `claude` — публичный предрегистрированный OAuth client ID из официального плагина Render, не секрет; его нельзя удалять или заменять. Не заменяйте OAuth на `RENDER_API_KEY`, заголовки авторизации или токены в репозитории.
+
+Если OAuth завершается ошибкой `Incompatible auth server: does not support dynamic client registration`, проверьте, что поле `oauth.client_id` в `opencode.json` не удалено. При `ECONNRESET` или таймауте во время OAuth проверьте доступность OAuth-сервера Render:
+
+```bash
+curl -i https://api.render.com/.well-known/oauth-authorization-server
+```
+
+Конкретные IP и обход через `/etc/hosts` в документации не фиксируются: они зависят от сети.
+
 ## Использование
 
 Первичная установка инструментов, зависимостей, генерация файлов и установка git-хуков:
